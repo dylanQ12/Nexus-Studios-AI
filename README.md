@@ -1,55 +1,226 @@
-# Nexus AI 1.0.0 · Fase 2
+Nexus Studios AI
 
-Si tienes instalada la fase 1, consulta FASE_2.md. Lo siguiente describe una instalación nueva.
+Plataforma integral de gestión empresarial, producción audiovisual e inteligencia artificial.
 
-## Windows 10/11 y VS Code
+"Versión" (https://img.shields.io/badge/versión-1.0.1--dev-8055d9)
+"Django" (https://img.shields.io/badge/Django-5.2_LTS-092e20)
+"Python" (https://img.shields.io/badge/Python-3.12-3776ab)
+"PostgreSQL" (https://img.shields.io/badge/PostgreSQL-18.7-336791)
+"Estado" (https://img.shields.io/badge/estado-mantenimiento-orange)
+"Arquitectura" (https://img.shields.io/badge/arquitectura-modular-blue)
 
-1. Extrae la carpeta nexus_ai y ábrela en VS Code. Abre Terminal → Nueva terminal (PowerShell). Comprueba que `py -3.12 --version` funciona. Instala Python 3.12 con el lanzador de Windows si falta.
-2. Instala PostgreSQL 18 con SQL Shell (psql). Abre SQL Shell como postgres, en la base postgres, con el puerto 5432. En una instalación nueva ejecuta cada línea por separado. La segunda pide una clave para la aplicación. Guárdala localmente.
+Descripción
 
-```sql
-CREATE ROLE nexus_app LOGIN;
-\password nexus_app
-CREATE DATABASE nexus_ai OWNER nexus_app;
-```
+Nexus Studios AI es una plataforma web de gestión empresarial orientada a estudios audiovisuales, profesionales creativos y organizaciones que requieren centralizar sus operaciones administrativas, comerciales y multimedia mediante herramientas digitales e inteligencia artificial.
 
-3. En PowerShell, desde la carpeta que contiene manage.py, ejecuta:
+El proyecto está desarrollado sobre Django y PostgreSQL, con una arquitectura modular diseñada para facilitar su mantenimiento, escalabilidad, seguridad y evolución tecnológica.
 
-```powershell
-.\instalar.cmd
-```
+Estado del proyecto
 
-El instalador crea .venv, instala paquetes, pide la clave de nexus_app, genera .env y aplica migraciones. Si cambiaste puerto, usuario o base, edita .env y vuelve a ejecutar el instalador. Un error de conexión suele indicar que el servicio está detenido o PGPORT es incorrecto. Si falla la autenticación, revisa PGUSER y PGPASSWORD. Las variables del sistema tienen prioridad sobre .env.
+Versión de referencia: 1.0.0
 
-4. Crea el superadministrador de Nexus y arranca el servidor.
+Versión en desarrollo: 1.0.1-dev
 
-```powershell
-.\.venv\Scripts\python.exe manage.py createsuperuser
-.\iniciar.cmd
-```
+Fase actual: mantenimiento, estabilización, auditoría de seguridad y pruebas integrales.
 
-5. Abre http://127.0.0.1:8000/ e ingresa con el nombre de usuario y contraseña de Django. En Administrar cuentas crea cuentas individuales y elige un rol. Para detener el servidor pulsa Ctrl+C. En las siguientes sesiones solo ejecuta iniciar.cmd.
+El desarrollo actual prioriza la consolidación de funcionalidades existentes, la reducción de deuda técnica y la preparación para entornos de producción.
 
-## Acceso y módulos
+Funcionalidades
 
-- Cliente entra en /portal/ y ve su cuenta.
-- Empleado entra en /panel/. Administrador también consulta /panel/equipo/.
-- Superadministrador usa el indicador is_superuser de Django y dispone de /admin/. Su rol operativo queda subordinado al privilegio técnico. Solo se crea por createsuperuser. El panel técnico conserva la apariencia propia de Django.
-- /clave/ cambia la contraseña. /salir/ requiere POST. /health/ comprueba la base sin exponer errores internos.
-- La preferencia de tema se guarda en el navegador. Automático responde al sistema operativo. La foto de muestra proviene de https://images.unsplash.com/photo-1470770841072-f978cf4d019e y el monograma es provisional. Los cuatro avatares se eligen al editar una cuenta.
-- Las aplicaciones están en apps/. La configuración está en config/, las vistas HTML en templates/ y los recursos en static/.
+Gestión empresarial
 
-## Verificación
+- Administración de usuarios, empleados y clientes.
+- Gestión de roles y permisos.
+- CRM y seguimiento de clientes.
+- Gestión financiera y comercial.
+- Proformas y documentación comercial.
+- Analítica empresarial.
 
-Para ejecutar las pruebas usa una instancia de desarrollo donde el rol pueda crear la base temporal test_nexus_ai. Si el rol local carece del permiso, en SQL Shell como postgres ejecuta `ALTER ROLE nexus_app CREATEDB;` y al finalizar `ALTER ROLE nexus_app NOCREATEDB;`. Evita dar este permiso en producción.
+Producción audiovisual
 
-```powershell
-.\.venv\Scripts\python.exe manage.py test
-.\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run
-```
+- Portafolio de servicios y proyectos.
+- Gestión de contenido multimedia.
+- Galerías privadas para clientes.
+- Descarga de archivos y paquetes ZIP.
+- Administración del contenido del sitio web.
 
-Se verificaron migraciones, 17 pruebas Django y navegación en Chromium sobre Linux con PostgreSQL 18.7. Los lanzadores de Windows quedan pendientes de prueba en Windows.
+Inteligencia artificial
 
-## Alcance pendiente
+- Interfaz de conversaciones con IA.
+- Generación de respuestas mediante streaming.
+- Historial de conversaciones.
+- Integración con proveedores de inteligencia artificial.
+- Control de solicitudes y tratamiento de errores.
 
-Galerías privadas, proyectos, gestión de sesiones, 2FA, OAuth, IA, facturación SRI, analítica, integraciones y despliegue VPS corresponden a entregas posteriores. El portal y el panel siguen en su versión base. No se incluyen cuentas, claves ni datos privados.
+Seguridad
+
+- Autenticación y autorización de usuarios.
+- Autenticación de dos factores (2FA).
+- Gestión de sesiones.
+- Protección CSRF.
+- Content Security Policy (CSP).
+- Configuración mediante variables de entorno.
+- Separación de recursos públicos y privados.
+- Configuración específica para producción.
+
+La disponibilidad y el grado de validación de cada funcionalidad dependen del estado de implementación y de las pruebas correspondientes.
+
+Tecnologías
+
+Componente| Tecnología
+Backend| Django 5.2 LTS
+Lenguaje| Python 3.12
+Base de datos| PostgreSQL 18.7
+Frontend| HTML5, CSS3 y JavaScript
+Servidor ASGI| Uvicorn
+Cliente HTTP| HTTPX
+Procesamiento de imágenes| Pillow
+Autenticación TOTP| PyOTP
+Control de versiones| Git y GitHub
+
+Las versiones exactas de las dependencias se encuentran en "requirements.txt".
+
+Arquitectura
+
+Nexus-Studios-AI/
+├── apps/
+├── config/
+├── deploy/
+├── static/
+├── templates/
+├── tests/
+├── .env.example
+├── .gitignore
+├── CHANGELOG.md
+├── README.md
+├── SECURITY.md
+├── configurar_google.py
+├── instalar.cmd
+├── iniciar.cmd
+├── manage.py
+├── preparar.py
+└── requirements.txt
+
+Requisitos
+
+- Python 3.12.
+- PostgreSQL compatible con la configuración del proyecto.
+- Git.
+- Entorno virtual de Python.
+- Credenciales de los servicios externos que se deseen habilitar.
+
+Instalación
+
+Clonar el repositorio:
+
+git clone https://github.com/dylanQ12/Nexus-Studios-AI.git
+cd Nexus-Studios-AI
+
+Crear un entorno virtual:
+
+python -m venv .venv
+
+Activar el entorno virtual en Windows:
+
+.venv\Scripts\activate
+
+Instalar las dependencias:
+
+python -m pip install -r requirements.txt
+
+Crear el archivo ".env" utilizando ".env.example" como referencia y configurar las credenciales de PostgreSQL.
+
+Aplicar las migraciones:
+
+python manage.py migrate
+
+Crear un administrador:
+
+python manage.py createsuperuser
+
+Iniciar el servidor de desarrollo:
+
+python manage.py runserver
+
+Acceder a:
+
+http://127.0.0.1:8000/
+
+Pruebas y mantenimiento
+
+Ejecutar las comprobaciones de Django:
+
+python manage.py check
+
+Comprobar migraciones pendientes:
+
+python manage.py makemigrations --check --dry-run
+
+Ejecutar las pruebas automatizadas:
+
+python manage.py test
+
+Las auditorías de dependencias, seguridad, cobertura y rendimiento forman parte del proceso de estabilización.
+
+Despliegue en producción
+
+Antes de realizar un despliegue público se debe verificar:
+
+- Configuración de HTTPS.
+- Variables de entorno y gestión segura de secretos.
+- Configuración de hosts permitidos.
+- Seguridad de sesiones y cookies.
+- Protección de archivos privados.
+- Copias de seguridad y restauración de PostgreSQL.
+- Límites de almacenamiento y solicitudes.
+- Configuración del servidor ASGI.
+- Monitorización y registro de errores.
+- Validación de la configuración de producción.
+
+El servidor de desarrollo de Django no debe utilizarse como servidor de producción.
+
+Estrategia de versionado
+
+El proyecto adopta el versionado semántico (SemVer).
+
+- "main": versiones consolidadas.
+- "develop": desarrollo, mantenimiento y pruebas.
+- "feature/*": funcionalidades independientes.
+- "fix/*": correcciones específicas.
+- "release/*": preparación de versiones.
+
+Hoja de ruta
+
+- [ ] Auditoría integral de arquitectura y código.
+- [ ] Auditoría de dependencias y secretos.
+- [ ] Consolidación de permisos y aislamiento de clientes.
+- [ ] Ampliación de pruebas automatizadas.
+- [ ] Optimización de consultas y rendimiento.
+- [ ] Implementación de integración continua.
+- [ ] Validación de copias de seguridad y restauración.
+- [ ] Pruebas de despliegue en producción.
+- [ ] Consolidación de la versión estable 1.0.1.
+
+Seguridad
+
+Consultar "SECURITY.md" (SECURITY.md) para obtener información sobre la política de seguridad y el procedimiento de comunicación de vulnerabilidades.
+
+No publicar claves API, contraseñas, archivos de configuración privados ni información confidencial.
+
+Historial de cambios
+
+Consultar "CHANGELOG.md" (CHANGELOG.md).
+
+Autor
+
+Dylan Quintanilla
+
+GitHub: https://github.com/dylanQ12
+
+Licencia
+
+Consultar las condiciones de licencia y distribución establecidas por el titular del proyecto.
+
+---
+
+Nexus Studios AI — Gestión empresarial, creatividad audiovisual e inteligencia artificial.
