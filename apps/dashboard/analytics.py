@@ -8,7 +8,8 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
-from apps.billing.models import Entry, Quote
+from apps.billing.models import Entry
+from apps.billing.balances import outstanding
 from apps.chats.models import Usage
 
 
@@ -76,8 +77,7 @@ def insights(request):
         bars=chart(entries,start,days)
         income=sum(r["inc"] for r in bars)
         expenses=sum(r["out"] for r in bars)
-        sales=Quote.objects.filter(state="sale").prefetch_related("entries")
-        due=sum((d.balance for d in sales),Decimal("0"))
+        due=outstanding()
         context.update(bars=bars,income=income,expenses=expenses,net=income-expenses,due=due,
             rankings=[("Servicios",rank(payments,"quote__service")),("Clientes",rank(payments,"quote__client__username"))])
     return render(request,"analytics.html",context)

@@ -1,0 +1,50 @@
+<div class="section-tag">Nexus Studios &nbsp; / &nbsp; Sitio público</div>
+<div class="line"><h1>Página <em>principal</em></h1><a href="/" target="_blank" rel="noopener">Ver sitio publicado ↗</a></div>
+<a class="jump" href="#web-actions">Ir a guardar y publicar ↓</a><form data-palette="{{ form.palette.value }}" data-display="{{ form.display.value }}" data-scale="{{ form.scale.value }}" id="web-editor" method="post">
+{% csrf_token %}{{ form.revision }}
+{% if form.errors or faq.total_error_count or faq.non_form_errors %}<div role="alert">Revisa los campos señalados. No se guardaron los cambios. {{ form.non_field_errors }}{{ form.revision.errors }}{{ faq.non_form_errors }}</div>{% endif %}
+<div class="web-grid"><div class="panes">
+<details open><summary><small>✦</small>Estilo visual</summary>
+<div class="style-set">{% for field in form %}{% if field.name == "palette" or field.name == "display" or field.name == "scale" %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div>
+<div class="tones" aria-hidden="true"><i></i><i></i><i></i></div></details>
+{% for name,fields in groups %}
+<details {% if forloop.first %}open{% endif %}><summary><small>0{{ forloop.counter }}</small>{{ name }}</summary>
+<div class="inputs">{% for field in fields %}<div class="control {% if field.field.widget.input_type == 'checkbox' %}check{% endif %}">{{ field.label_tag }}{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>{% endfor %}</div></details>
+{% endfor %}
+<details><summary><small>06</small>Secciones y menú</summary>
+<p>Los números menores aparecen primero. Ocultar Contacto también pausa las solicitudes en línea.</p>
+{% for name,fields in rows %}<fieldset><legend>{{ name }}</legend><div class="order">{% for field in fields %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div></fieldset>{% endfor %}
+<label>{{ form.ai }} Mostrar Nexus AI en el menú</label>
+</details>
+<details><summary><small>07</small>Preguntas frecuentes</summary>
+<p>Ordena con números o marca Eliminar. Las filas vacías quedan fuera del sitio.</p>
+{{ faq.management_form }}
+<div id="questions">{% for row in faq %}<fieldset>{{ row.non_field_errors }}{{ row.as_p }}</fieldset>{% endfor %}</div>
+<template id="new-question"><fieldset>{{ faq.empty_form.as_p }}</fieldset></template>
+<button id="add-question" type="button" hidden>＋ Añadir pregunta</button></details>
+</div>
+<div class="web-side"><div class="cover">
+{% if brand.poster %}<img src="{{ brand.still }}" alt="">{% else %}{% load static %}<img src="{% static 'cine/poster.webp' %}" alt="">{% endif %}
+<div><small id="sample-tag">{{ form.tag.value }}</small><strong><span id="one">{{ form.line1.value }}</span><br><span id="two">{{ form.line2.value }}</span> <em id="accent">{{ form.accent.value }}</em></strong></div></div>
+<div class="publish" id="web-actions"><b>{% if draft.data %}Borrador · {{ draft.updated|date:"d M H:i" }}{% else %}Versión pública{% endif %}</b>
+<p>La vista previa guarda el borrador. Solo el equipo con acceso de superadministrador puede verlo.</p>
+<button name="action" value="save">Guardar borrador</button>
+<button name="action" value="preview">Vista previa →</button>
+<button class="cta" name="action" value="publish">Publicar cambios</button>
+{% if draft.data %}<details class="discard"><summary>Descartar borrador</summary><p>Se perderán los cambios sin publicar de todos los editores.</p><button name="action" value="discard" formnovalidate>Confirmar descarte</button></details>{% endif %}</div>
+<div class="web-tools"><b>Multimedia y catálogo</b><p>Estos cambios se publican al guardar en Administración. Guarda tu borrador antes de salir.</p>
+<a href="{% if brand %}{% url 'admin:portfolio_brand_change' brand.pk %}{% else %}{% url 'admin:portfolio_brand_add' %}{% endif %}">Identidad, fotos y reel →</a>
+<a href="{% url 'admin:portfolio_project_changelist' %}">Proyectos →</a>
+<a href="{% url 'admin:portfolio_category_changelist' %}">Categorías →</a>
+<a href="{% url 'admin:services_service_changelist' %}">Servicios y paquetes →</a></div></div></div>
+</form>
+<section id="versions"><h2>Historial de publicaciones</h2>
+<p>Al publicar cambios se archiva la versión anterior. Las fotos, el reel y el catálogo mantienen su estado actual.</p>
+{% if draft.data %}<p>Para recuperar una versión, primero publica o descarta el borrador guardado.</p>{% endif %}
+{% for item in history %}<article><div><strong>{{ item.data.line1 }} {{ item.data.line2 }} {{ item.data.accent }}</strong>
+<small>Archivada el {{ item.archived|date:"d M Y · H:i" }} por {{ item.archived_by }} · #{{ item.pk }}</small></div>
+<a href="{% url 'web_version' item.pk %}" target="_blank" rel="noopener">Ver versión ↗</a>
+{% if not draft.data %}<form method="post" class="recover">{% csrf_token %}<input type="hidden" name="revision" value="{{ draft.revision|default:0 }}"><input type="hidden" name="version" value="{{ item.pk }}"><button name="action" value="restore">Recuperar como borrador</button></form>{% endif %}</article>
+{% empty %}<p>Aquí aparecerá tu primera versión anterior cuando publiques un cambio.</p>{% endfor %}
+{% if history.has_previous %}<a href="?history={{ history.previous_page_number }}#versions">← Más recientes</a>{% endif %}
+{% if history.has_next %}<a href="?history={{ history.next_page_number }}#versions">Más antiguas →</a>{% endif %}</section>

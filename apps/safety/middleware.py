@@ -1,4 +1,6 @@
 from datetime import timedelta
+from django.conf import settings
+from urllib.parse import urlsplit
 from django.contrib.auth import logout
 from django.contrib.auth.signals import user_logged_in, user_logged_out
 from django.core.cache import cache
@@ -55,9 +57,12 @@ class Guard:
             add_never_cache_headers(response)
         response["Permissions-Policy"]="camera=(), microphone=(), geolocation=()"
         response["Referrer-Policy"]="same-origin"
+        media = ""
+        if settings.MEDIA_CDN_URL and request.path_info in ("/","/cotizar/"):
+            media = " https://" + urlsplit(settings.MEDIA_CDN_URL).netloc
         response["Content-Security-Policy"]=(
             "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; "
-            "img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; "
+            f"img-src 'self' data: blob:; media-src 'self' blob:{media}; style-src 'self' 'unsafe-inline'; "
             "form-action 'self' https://accounts.google.com")
         return response
 
@@ -65,15 +70,18 @@ class Guard:
         now=timezone.now()
         session=request.session
         uid=request.user.pk
-        version=Factor.objects.filter(owner_id=uid).values_list("version",flat=True).first()
         key=session.get("nx_device")
         if key:
-            device=Device.objects.filter(pk=key,owner_id=uid,revoked=False,expires__gt=now).first()
+            device=(Device.objects.filter(pk=key,owner_id=uid,revoked=False,expires__gt=now)
+                    .values_list("seen","owner__factor__version").first())
             if not device:
                 logout(request)
                 return redirect("login")
-            if device.seen < now-timedelta(minutes=2):
+            seen,version=device
+            if seen < now-timedelta(minutes=2):
                 Device.objects.filter(pk=key).update(seen=now,expires=session.get_expiry_date())
+        else:
+            version=Factor.objects.filter(owner_id=uid).values_list("version",flat=True).first()
         if session.get("nx_pending") and str(version)!=session["nx_pending"]:
             logout(request)
             return redirect("login")

@@ -2,9 +2,10 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Panel del equipo · Nexus Studios</title>
 <link rel="icon" href="{% static 'nexus.svg' %}">
-<link rel="stylesheet" href="{% static 'nexus.css' %}?v=111">
-<link rel="stylesheet" href="{% static 'desk.css' %}?v=110">
-<script src="{% static 'theme.js' %}?v=110"></script><script defer src="{% static 'desk.js' %}?v=110"></script></head>
+<link rel="stylesheet" href="{% static 'nexus.css' %}?v=144">
+<link rel="stylesheet" href="{% static 'desk.css' %}?v=140">
+{% if section == "web" %}<link rel="stylesheet" href="{% static 'editor.css' %}?v=144"><script defer src="{% static 'editor.js' %}?v=144"></script>{% endif %}
+<script defer src="{% static 'theme.js' %}?v=140"></script><script defer src="{% static 'desk.js' %}?v=140"></script></head>
 <body>
 <button id="shade" type="button" aria-label="Cerrar menú" tabindex="-1"></button>
 <aside id="rail">
@@ -14,21 +15,23 @@
 <a href="/panel/" {% if section == "home" %}aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Panel del equipo</a>
 <a href="/panel/clientes/" {% if section == "clients" or section == "client" or section == "new_client" %}aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 4q6 3 0 6 M18 15q4 1 4 6"/></svg>Clientes</a>
 <a href="/panel/entregas/" {% if section == "deliveries" or section == "plan" %}aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v17h16V4h-5 M9 2h6v5H9z M8 13l3 3 5-5"/></svg>Entregas</a>
-<a href="/panel/solicitudes/" {% if section == "inbox" %}aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2z M2 6l10 8 10-8"/></svg>Solicitudes <b>{{ unanswered }}</b></a>
+<a href="/panel/solicitudes/" {% if section == "inbox" %}aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2z M2 6l10 8 10-8"/></svg>Solicitudes{% if unanswered %} <b>{{ unanswered }}</b>{% endif %}</a>
 {% if user.is_superuser %}<a href="/panel/galerias/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3z M3 17l6-6 5 5 3-3 4 4 M17 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg>Galerías privadas</a>{% endif %}
 <a href="/finanzas/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 8V4H3v16h18V8H3 M21 12h-6v4h6"/></svg>Finanzas</a><a href="/panel/analitica/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3v17h17 M9 16v-5 M14 16V5 M19 16V8"/></svg>Analítica</a>
+<a href="{% url 'desk_tasks' %}" {% if section == "tasks" or section == "task_edit" %}aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6l2 2 4-5 M12 6h9 M4 16l2 2 4-5 M12 16h9"/></svg>Tareas</a>
 <small>HERRAMIENTAS</small>
-<a href="/ia/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9z M19 2v5 M16.5 4.5h5"/></svg>Nexus AI</a><a href="/google/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v16H3z M7 3v5 M17 3v5 M3 11h18 M8 16h3"/></svg>Drive y Calendar</a><a href="/panel/equipo/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 8h20v13H2z M8 8V4h8v4 M2 13h20 M12 12v3"/></svg>Equipo</a>
-{% if user.is_superuser %}<a href="/admin/portfolio/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7h8l2 3h10v11H2z M5 7V4h14v6"/></svg>Portafolio y marca</a><a href="/admin/accounts/user/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21q0-6 8-6t8 6"/></svg>Cuentas</a>{% endif %}
+<a href="/ia/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9z M19 2v5 M16.5 4.5h5"/></svg>Nexus AI</a><a href="/google/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v16H3z M7 3v5 M17 3v5 M3 11h18 M8 16h3"/></svg>Drive y Calendar</a><a href="/panel/equipo/" {% if section == "team" %}aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 8h20v13H2z M8 8V4h8v4 M2 13h20 M12 12v3"/></svg>Equipo</a>
+{% if user.is_superuser %}<a href="{% url 'desk_settings' %}" {% if section == "settings" %}aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 17h18M8 3v6M16 14v6"/></svg>Configuración</a><a href="{% url 'web_editor' %}" {% if section == "web" %}aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 10h20M8 10v10"/></svg>Página principal</a><a href="/admin/portfolio/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7h8l2 3h10v11H2z M5 7V4h14v6"/></svg>Portafolio y marca</a><a href="/admin/accounts/user/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21q0-6 8-6t8 6"/></svg>Cuentas</a>{% endif %}
 <a href="/seguridad/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 11l3 3 5-5"/></svg>Seguridad y sesiones</a></nav>
 <form action="/salir/" method="post">{% csrf_token %}<button>Cerrar sesión</button></form>
 </aside>
 <main><header><button id="menu" aria-controls="rail" aria-expanded="false">☰ Menú</button>
 <span>{{ today|date:"l, j F Y"|capfirst }}</span><select id="theme" aria-label="Tema"><option value="auto">Automático</option><option value="dark">Oscuro</option><option value="light">Claro</option></select>
-<a href="/seguridad/"><img width="34" height="34" alt="Mi cuenta" src="{% static 'avatar' %}{{ user.avatar }}.png"></a></header>
+<a href="/seguridad/"><img width="34" height="34" alt="Mi cuenta" src="{% with n=user.avatar|stringformat:'s' %}{% static 'avatar'|add:n|add:'.png' %}{% endwith %}"></a></header>
 <div class="wrap">
 {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
-{% if section == "home" or section == "deliveries" %}
+{% if section == "web" %}{% include "web_editor.html" %}{% elif section == "home" or section == "deliveries" %}
+<div class="section-tag">Nexus Studios &nbsp; / &nbsp; Producción</div>
 <div class="line"><h1>{% if section == "home" %}Hola, <em>{{ user.first_name|default:user.username }}.</em>{% else %}Entregas{% endif %}</h1>
 {% if user.is_superuser %}<a class="cta" href="/panel/galerias/nueva/">＋ Nuevo proyecto</a>{% endif %}</div>
 <div class="metrics" aria-label="Resumen del estudio">
@@ -37,17 +40,18 @@
 <a href="/panel/entregas/?estado=soon"><small>Próximos 7 días</small><b>{{ soon }}</b></a>
 <a href="/panel/solicitudes/"><small>Sin atender</small><b>{{ unanswered }}</b></a></div>
 {% if section == "home" %}
+<div class="shortcuts"><a href="{% url 'desk_tasks' %}">Tareas abiertas · {{ pending_tasks }}</a><a href="/panel/entregas/?estado=missing">Sin fecha →</a><a href="/finanzas/nueva/">＋ Proforma</a><a href="{{ request.get_full_path }}">Actualizar ↻</a></div>
 <div class="split" id="agenda"><div class="card">
 <div class="line"><h2>{{ month|date:"F Y"|capfirst }}</h2><a href="{% querystring mes=prev|date:"Y-m" dia=None %}#agenda" aria-label="Mes anterior">‹</a><a href="{% querystring mes=today|date:"Y-m" dia=None %}#agenda" id="today">Hoy</a><a href="{% querystring mes=next|date:"Y-m" dia=None %}#agenda" aria-label="Mes siguiente">›</a></div>
 <div class="calendar">{% for d in week %}<small>{{ d }}</small>{% endfor %}
 {% for day,events in cells %}{% if day.month == month.month %}
 <button data-day="{{ day|date:'Y-m-d' }}" aria-label="{{ day|date:'d F' }} · {{ events|length }} actividades" aria-pressed="{% if day == selection %}true{% else %}false{% endif %}" {% if day == today %}id="current"{% endif %}>{{ day.day }}{% if events %}<i data-types="{% for label,g in events %}{{ label }} {% endfor %}"></i>{% endif %}</button>
-{% else %}<span></span>{% endif %}{% endfor %}</div><div class="legend"><span>Evento</span><span>Entrega</span></div></div>
+{% else %}<span></span>{% endif %}{% endfor %}</div><div class="legend"><span>Evento</span><span>Entrega</span><span>Tarea / contacto</span></div></div>
 <div class="card agenda" aria-live="polite">
 {% if activity_days %}<div class="jump"><button type="button" id="jump" hidden>Próxima actividad →</button></div>{% endif %}
 {% for day,events in cells %}{% if day.month == month.month %}
 <div id="day-{{ day|date:'Y-m-d' }}" class="daily" {% if day != selection %}hidden{% endif %}><small>AGENDA DEL ESTUDIO</small><h2>{{ day|date:"l j"|capfirst }}</h2>
-{% for label,g in events %}<a class="task" href="{% url 'desk_plan' g.pk %}{% querystring origen=section agenda=1 dia=day|date:'Y-m-d' %}"><span>{{ label }}</span><b>{{ g.title }} →</b></a>{% empty %}<p>No hay eventos ni entregas para este día.</p>{% endfor %}</div>
+{% for label,g in events %}{% if label == "Tarea" %}<a class="task" href="{% url 'task_edit' g.project_id g.pk %}"><span>Tarea · @{{ g.owner.username }}</span><b>{{ g.title }} →</b></a>{% elif label == "Contacto" %}<a class="task" href="{% url 'desk_follow' g.inquiry_id %}"><span>Seguimiento</span><b>{{ g.inquiry.name }} →</b></a>{% else %}<a class="task" href="{% url 'desk_plan' g.pk %}{% querystring origen=section agenda=1 dia=day|date:'Y-m-d' %}"><span>{{ label }}</span><b>{{ g.title }} →</b></a>{% endif %}{% empty %}<p>Sin actividades para este día.</p>{% endfor %}</div>
 {% endif %}{% endfor %}
 </div></div>
 {% endif %}
@@ -55,9 +59,9 @@
 {% if q or mode != "active" %}<a href="{{ request.path }}{% querystring q=None estado=None page=None %}#proyectos">Limpiar filtros</a>{% endif %}
 <form class="filter" action="#proyectos">{% if month %}<input type="hidden" name="mes" value="{{ month|date:'Y-m' }}"><input type="hidden" name="dia" value="{{ selection|date:'Y-m-d' }}">{% endif %}<select name="estado" aria-label="Filtrar estado">{% for k,label in choices %}<option value="{{ k }}" {% if mode == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
 <input type="search" name="q" value="{{ q }}" placeholder="Proyecto o cliente" aria-label="Proyecto o cliente"><button>Buscar</button></form></div>
-{% for g in page %}<a class="row" data-project href="{% url 'desk_plan' g.pk %}{% querystring origen=section %}"><div><b>{{ g.title }}</b><small>{{ g.client.get_full_name|default:g.client.username }}</small></div>
-<div><span class="pill {% if g.stage == 'done' %}green{% elif g.due and g.due < today %}red{% endif %}">{{ g.get_stage_display }}</span></div>
-<div>{{ g.due|date:"d M Y"|default:"Sin fecha" }}{% if g.due and g.due < today and g.stage != 'done' %}<small class="late">Vencida</small>{% elif g.due == today and g.stage != 'done' %}<small class="due">Entrega hoy</small>{% endif %}</div>
+{% for g in page %}<a class="row" data-project href="{% url 'desk_plan' g.pk %}{% querystring origen=section %}"><div><b>{{ g.title }}</b><small>{{ g.client.get_full_name|default:g.client.username }}</small>{% if g.date %}<small>Evento · {{ g.date|date:"d M Y" }}</small>{% endif %}</div>
+<div><span class="pill {% if g.stage == 'done' %}green{% elif g.stage == "booked" or g.due and g.due < today %}red{% endif %}">{{ g.get_stage_display }}</span></div>
+<div><small>Entrega</small>{{ g.due|date:"d M Y"|default:"Sin fecha" }}{% if g.due and g.due < today and g.stage != 'done' %}<small class="late">Vencida</small>{% elif g.due == today and g.stage != 'done' %}<small class="due">Entrega hoy</small>{% endif %}</div>
 <div>{% if g.production.photos or g.production.videos %}{% include 'counts.html' with plan=g.production %}{% else %}<small>Definir cantidades →</small>{% endif %}</div></a>
 {% empty %}<p>No hay proyectos con estos filtros.</p>{% endfor %}
 {% elif section == "clients" or section == "inbox" %}
@@ -69,7 +73,9 @@
 {% if section == "clients" %}
 <a class="row" href="{% url 'desk_client' r.pk %}{% querystring %}"><div><b>{{ r.get_full_name|default:r.username }}</b><small>@{{ r.username }}</small></div><div>{{ r.email|default:"Sin correo" }}</div><div>{{ r.contact.phone|default:"Sin teléfono" }}</div><b>{{ r.total }} proyecto{{ r.total|pluralize:"s" }} →</b></a>
 {% else %}
-<div class="card"><div class="line"><h2>{{ r.name }}</h2><small>{{ r.created|date:"d M Y" }}</small></div><b>{{ r.service.name }}</b><p>{{ r.message|linebreaksbr }}</p><div class="line"><a href="mailto:{{ r.email }}">{{ r.email }}</a><form action="{% url 'desk_handle' r.pk %}{% querystring %}" method="post">{% csrf_token %}{% if r.handled %}<button name="action" value="open">Reabrir</button>{% else %}<button name="action" value="close">Marcar atendida</button>{% endif %}</form></div></div>
+<div class="card"><div class="line"><h2>{{ r.name }}</h2><small>{{ r.created|date:"d M Y" }}</small></div><b>{{ r.service.name }}</b><p>{{ r.message|linebreaksbr }}</p>
+{% if r.followup %}<p>{{ r.followup.note }}</p>{% if not r.handled %}<small>Próximo contacto · {{ r.followup.next_date|date:"d M Y"|default:"Sin fecha" }}</small>{% endif %}{% endif %}
+<div class="shortcuts"><a href="{% url 'desk_follow' r.pk %}">Seguimiento</a><a href="{% url 'desk_clients' %}?q={{ r.email|urlencode }}">Buscar cliente</a>{% if user.is_superuser %}<a href="{% url 'desk_new' %}?solicitud={{ r.pk }}">Crear ficha →</a>{% endif %}</div><div class="line"><a href="mailto:{{ r.email }}">{{ r.email }}</a><form action="{% url 'desk_handle' r.pk %}{% querystring %}" method="post">{% csrf_token %}{% if r.handled %}<button name="action" value="open">Reabrir</button>{% else %}<button name="action" value="close">Marcar atendida</button>{% endif %}</form></div></div>
 {% endif %}
 {% empty %}<p>No hay resultados.</p>{% endfor %}
 {% elif section == "new_client" %}
@@ -81,17 +87,20 @@
 <div class="split"><form class="card edit" method="post">{% csrf_token %}<h2>Ficha interna</h2>{{ form.as_p }}<button class="cta">Guardar ficha</button></form>
 <div><div class="card"><h2>Proyectos</h2>{% for g in jobs %}<a class="task" href="{% url 'desk_plan' g.pk %}?origen=client">{{ g.title }} · {{ g.get_stage_display }} →</a>{% empty %}<p>Sin proyectos.</p>{% endfor %}
 {% if user.is_superuser and person.is_active %}<a href="/panel/galerias/nueva/?cliente={{ person.pk }}">＋ Nuevo proyecto</a>{% endif %}</div>
-<div class="card"><small>SALDO PENDIENTE</small><h2>USD {{ due|floatformat:2 }}</h2>{% for d in docs %}<a class="task" href="{% url 'bill' d.pk %}">{{ d.code }} · {{ d.service }} · {{ d.status }}</a>{% endfor %}
+<div class="card"><small>SALDO PENDIENTE</small><h2>USD {{ due|floatformat:2 }}</h2>{% for d in docs %}<a class="task" href="{% url 'bill' d.pk %}">{{ d.code }} · {{ d.service }} · {{ d.status }}{% if d.state == "sale" %}<small>Pagado USD {{ d.paid_total|floatformat:2 }} · Saldo USD {{ d.balance|floatformat:2 }}</small>{% endif %}</a>{% endfor %}
 {% if person.is_active %}<a href="/finanzas/nueva/?cliente={{ person.pk }}">＋ Nueva proforma</a>{% endif %}</div></div></div>
 {% elif section == "plan" %}
 <a href="{{ back }}">← {{ back_label }}</a><h1>{{ job.title }}</h1>
 <div class="line"><a href="{% url 'desk_client' job.client_id %}">{{ job.client.username }} →</a><span>{{ job.get_stage_display }}</span>{% if user.is_superuser %}<a href="{% url 'studio_edit' job.pk %}">Editar galería y fechas →</a>{% endif %}</div>
+<div class="split"><form class="card edit" method="post">{% csrf_token %}<input type="hidden" name="action" value="schedule"><h2>Calendario y etapa</h2>{{ schedule.as_p }}<button class="cta">Guardar calendario</button></form>
+<div class="card"><div class="line"><h2>Equipo y tareas</h2><a href="{% url 'task_add' job.pk %}">＋ Asignar tarea</a></div>
+{% for item in assignments %}<a class="task" href="{% url 'task_edit' job.pk item.pk %}"><span>@{{ item.owner.username }} · {{ item.due|date:"d M Y" }}</span>{{ item.title }} · {{ item.get_state_display }} →</a>{% empty %}<p>Aún no se han asignado tareas para este proyecto.</p>{% endfor %}</div></div>
 <div class="split"><form method="post" class="edit card">{% csrf_token %}<h2>Plan de entrega</h2>{{ form.as_p }}<button class="cta">Guardar avance</button></form>
 <div class="card"><h2>Avance guardado</h2>
 <p>Evento · {{ job.date|date:"d M Y"|default:"Sin fecha" }}<br>Entrega · {{ job.due|date:"d M Y"|default:"Sin fecha" }}</p>
 {% include "counts.html" with plan=job.production %}
-<p>Usa cero para lo que no incluye el plan. El avance se registra a mano. Los archivos y la etapa se gestionan en la galería.</p>
+<p>Usa cero para lo que no incluye el plan. El avance se registra a mano. Los archivos se gestionan en la galería. Completar cantidades no cambia la etapa.</p>
 <a href="/google/">Ver en conexiones de Google →</a></div></div>
-{% endif %}
+{% else %}{% include "operations.html" %}{% endif %}
 {% if page.has_other_pages %}<div class="line pagination">{% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}{% if month %}#proyectos{% endif %}">← Anterior</a>{% endif %}Página {{ page.number }} de {{ page.paginator.num_pages }}{% if page.has_next %}<a href="{% querystring page=page.next_page_number %}{% if month %}#proyectos{% endif %}">Siguiente →</a>{% endif %}</div>{% endif %}
 </div></main></body></html>

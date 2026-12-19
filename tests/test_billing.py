@@ -88,6 +88,8 @@ class BillingTests(TestCase):
         d=reserve(su,self.doc.pk)
         self.assertEqual(d.pk,reserve(su,self.doc.pk).pk)
         adapter=Mock(environment="test")
+        adapter.validate_certificate.return_value=True
+        adapter.verify_signature.return_value=True
         adapter.xml.return_value=("1"*49,b"demo")
         adapter.sign_p12.return_value=b"fixture"
         for i in range(2):

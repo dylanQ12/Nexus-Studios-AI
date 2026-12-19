@@ -1,0 +1,35 @@
+{% if section == "staff_new" %}
+<h1>Nuevo miembro</h1><form method="post" class="card">{% csrf_token %}{{ form.as_p }}<button class="cta">Crear cuenta</button> <a href="{% url "team" %}">Cancelar</a></form>
+{% elif section == "team" %}
+<div class="line"><h1>Equipo activo</h1>{% if user.is_superuser %}<a class="cta" href="{% url 'desk_staff_new' %}">＋ Crear cuenta</a>{% endif %}</div>
+<p>Los empleados pueden actualizar sus tareas. Los administradores coordinan clientes, entregas y finanzas.</p>
+<form class="filter"><input type="search" name="q" aria-label="Nombre o usuario" placeholder="Nombre o usuario" value="{{ q }}"><button>Buscar</button></form>
+{% for member in page %}<div class="row"><b>{{ member.get_full_name|default:member.username }}<small>@{{ member.username }}</small></b><span>{{ member.role_label }}</span>
+<a href="{% url 'desk_tasks' %}?owner={{ member.pk }}">{{ member.workload }} pendiente{{ member.workload|pluralize:"s" }} →</a>
+{% if user.is_superuser %}<a href="{% url 'admin:accounts_user_change' member.pk %}">Perfil y acceso ↗</a>{% endif %}</div>{% empty %}<p>Sin resultados.</p>{% endfor %}
+{% elif section == "tasks" %}
+<div class="line"><h1>Tareas</h1><a class="cta" href="{% url 'desk_deliveries' %}?estado=all#proyectos">Elegir proyecto para asignar</a></div>
+<form class="filter"><select name="owner" aria-label="Responsable"><option value="">Todo el equipo</option>{% for member in members %}<option value="{{ member.pk }}" {% if owner == member.pk|stringformat:"s" %}selected{% endif %}>{{ member.username }}</option>{% endfor %}</select>
+<select name="estado" aria-label="Estado"><option value="open">Pendientes y en curso</option><option value="late" {% if mode == 'late' %}selected{% endif %}>Vencidas</option><option value="done" {% if mode == 'done' %}selected{% endif %}>Completadas</option><option value="all" {% if mode == 'all' %}selected{% endif %}>Todas</option></select><button>Filtrar</button></form>
+{% for item in page %}<article class="card"><div class="line"><div><small>{{ item.project.title }} · @{{ item.owner.username }}</small><h2>{{ item.title }}</h2></div>
+{% include "task_state.html" %}</div><div class="line"><span {% if item.due < today and item.state != 'done' %}class="late"{% endif %}>{{ item.due|date:"d M Y" }}</span><a href="{% url 'desk_plan' item.project_id %}">Proyecto →</a><a href="{% url 'task_edit' item.project_id item.pk %}">Editar y reasignar</a></div></article>
+{% empty %}<p class="card">Sin tareas para este filtro. Abre un proyecto en Entregas para asignar trabajo.</p>{% endfor %}
+{% elif section == "task_edit" or section == "follow" %}
+{% if job %}<a href="{% url 'desk_plan' job.pk %}">← {{ job.title }}</a><h1>{% if form.instance.pk %}Editar tarea{% else %}Asignar tarea{% endif %}</h1>
+{% else %}<a href="{% url 'desk_inbox' %}">← Solicitudes</a><h1>{{ inquiry.name }}</h1><p>{{ inquiry.message }}</p><a href="mailto:{{ inquiry.email }}">{{ inquiry.email }}</a>{% endif %}
+<form method="post" class="card edit signup">{% csrf_token %}{{ form.as_p }}<button class="cta">Guardar</button></form>
+{% elif section == "settings" %}
+<h1>Configuración del estudio</h1>
+<p>Administra el contenido público y los accesos del equipo.</p>
+<div class="split">
+<div class="card"><h2>Sitio público</h2>
+<a class="task" href="{% url 'web_editor' %}">Editar página principal →<small>Portada, secciones, contacto y SEO</small></a>
+<a class="task" href="{% if brand %}{% url 'admin:portfolio_brand_change' brand.pk %}{% else %}{% url 'admin:portfolio_brand_add' %}{% endif %}">{% if brand %}Editar identidad visual{% else %}Configurar identidad visual{% endif %} →<small>{% if brand.logo %}Logo personalizado{% else %}Logo de Nexus{% endif %} · {% if brand.poster %}Portada propia{% else %}Portada predeterminada{% endif %} · {% if brand.reel %}Reel propio{% else %}Reel de muestra{% endif %}</small></a>
+<a class="task" href="{% url 'admin:portfolio_project_changelist' %}">Portafolio · {{ work_count }} publicados →</a>
+<a class="task" href="{% url 'admin:portfolio_category_changelist' %}">Categorías →</a>
+<a class="task" href="{% url 'admin:services_service_changelist' %}">Servicios y paquetes · {{ service_count }} visibles →</a></div>
+<div class="card"><h2>Acceso y preferencias</h2>
+<a class="task" href="{% url 'admin:accounts_user_changelist' %}">Cuentas y roles →</a>
+<a class="task" href="{% url 'security' %}">Seguridad y sesiones →</a><a class="task" href="{% url 'google' %}">Drive y Calendar →</a><a class="task" href="{% url 'admin:index' %}">Administración avanzada →</a>
+<p>El selector de tema de la barra superior guarda tu preferencia en este dispositivo.</p></div></div>
+{% endif %}

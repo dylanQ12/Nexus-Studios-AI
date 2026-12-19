@@ -51,6 +51,9 @@ def asset(field):
 
 
 class Brand(models.Model):
+    page = models.JSONField(default=dict, editable=False)
+    portrait = models.FileField("Fotografía del estudio", upload_to=upload, blank=True)
+    social = models.FileField("Imagen para redes sociales", upload_to=upload, blank=True)
     logo = models.FileField("Logo claro o blanco", upload_to=upload, blank=True)
     poster = models.FileField("Imagen de portada", upload_to=upload, blank=True)
     reel = models.FileField("Reel principal MP4 H.264", upload_to=upload, blank=True)
@@ -78,3 +81,23 @@ class Brand(models.Model):
     @property
     def film(self):
         return asset(self.reel)
+
+    @property
+    def studio_image(self):
+        return asset(self.portrait)
+
+    @property
+    def share_image(self):
+        return asset(self.social)
+
+
+class WebDraft(models.Model):
+    data = models.JSONField(default=dict)
+    revision = models.PositiveIntegerField(default=0)
+    updated = models.DateTimeField(auto_now=True)
+
+
+class PageVersion(models.Model):
+    data = models.JSONField()
+    archived = models.DateTimeField(auto_now_add=True)
+    archived_by = models.CharField(max_length=150)

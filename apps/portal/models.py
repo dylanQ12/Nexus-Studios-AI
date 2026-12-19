@@ -23,8 +23,8 @@ class Gallery(models.Model):
                                limit_choices_to={"role":"client","is_superuser":False,"is_active":True},
                                verbose_name="Cliente")
     title = models.CharField("Proyecto", max_length=100)
-    date = models.DateField("Fecha del evento", blank=True, null=True)
-    due = models.DateField("Entrega prevista", blank=True, null=True)
+    date = models.DateField("Fecha del evento", db_index=True, blank=True, null=True)
+    due = models.DateField("Entrega prevista", db_index=True, blank=True, null=True)
     stage = models.CharField("Etapa", choices=Stage, max_length=12, default=Stage.BOOKED)
     note = models.TextField("Mensaje al cliente", blank=True, max_length=600)
     visible = models.BooleanField("Mostrar al cliente", default=False)

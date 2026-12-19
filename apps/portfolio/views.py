@@ -14,18 +14,29 @@ SAMPLES = [
 ]
 
 
-def showcase():
+def public_video(filename):
+    path = static("cine/" + filename)
+    return settings.MEDIA_CDN_URL + "/" + path.removeprefix(settings.STATIC_URL) if settings.MEDIA_CDN_URL else path
+
+
+def showcase(preview_data=None):
     brand = Brand.objects.first() or Brand()
+    visible = (preview_data or brand.page).get("obra_show",True)
     works = list(Project.objects.filter(published=True, category__visible=True).select_related("category")
-                 .order_by("category__position", "category_id", "position", "pk"))
-    sample = not works and brand.samples
+                 .order_by("category__position", "category_id", "position", "pk")) if visible else []
+    sample = visible and not works and brand.samples
     if sample:
         works = [dict(title=name, category=name, alt=alt, photo=static(f"cine/{key}.webp"),
-                      video=static(f"cine/{clip}.mp4") if clip else "") for key,name,alt,clip in SAMPLES]
+                      small=static(f"cine/{key}-800.webp"), height={"153452":2000,"148584":1081}.get(key,1067),
+                      video=public_video(f"{clip}-lite.mp4") if clip else "",
+                      local=static(f"cine/{clip}-lite.mp4") if clip else "") for key,name,alt,clip in SAMPLES]
         categories = [item["category"] for item in works]
     else:
         categories = list(dict.fromkeys(p.category.name for p in works))
-    return dict(brand=brand, gallery=works, categories=categories, sample=sample)
+    videos = {k: public_video(v) for k,v in {
+        "hd":"portada-hd.webm", "webm":"portada-lite.webm", "mp4":"portada-lite.mp4", "full":"reel-lite.mp4",
+        "fallback":"reel.webm"}.items()} if not brand.reel else {}
+    return dict(videos=videos,brand=brand, gallery=works, categories=categories, sample=sample)
 
 
 @require_safe
@@ -35,7 +46,7 @@ def public_asset(request, key):
     path = "portfolio/" + key
     public = Project.objects.filter(published=True, category__visible=True)
     if not (public.filter(Q(cover=path) | Q(clip=path)).exists() or
-            Brand.objects.filter(Q(logo=path) | Q(poster=path) | Q(reel=path)).exists()):
+            Brand.objects.filter(Q(logo=path) | Q(poster=path) | Q(reel=path) | Q(portrait=path) | Q(social=path)).exists()):
         raise Http404
     try:
         response = FileResponse((settings.MEDIA_ROOT / path).open("rb"))

@@ -97,3 +97,10 @@ html body .metrics b{font-variant-numeric:tabular-nums;font-weight:620}
 @media(max-width:850px){html body .hero h1{font-size:12vw}html body .caption{font-size:10vw}}
 @media(max-width:520px){html body .name{font-size:17px}html body .block h2{font-size:9.5vw}html body #rail+main h1{font-size:28px}}
 html body .hero h1{word-spacing:.09em;letter-spacing:-.049em}html body .hero h1 em{padding-inline-start:.03em}
+
+[data-palette]{--web-accent:#c8dbff;--web-button:#28499b;--web-base:#070b14}
+[data-palette=pine]{--web-accent:#b0ead5;--web-button:#186452;--web-base:#071410}
+[data-palette=amber]{--web-accent:#ffdaa9;--web-button:#904921;--web-base:#170f0c}
+[data-palette=mono]{--web-accent:#e6e6e6;--web-button:#414348;--web-base:#101113}
+[data-display=serif]{--nx-display:Georgia,"Times New Roman",serif}
+[data-display=inter]{--nx-display:"Inter",system-ui,sans-serif}

@@ -1,3 +1,4 @@
+from apps.public_site import editor
 from apps.dashboard import desk
 from apps.dashboard.analytics import insights
 from apps.chats import views as chat
@@ -10,10 +11,20 @@ from django.urls import path, include
 from apps.accounts.views import Access
 from apps.public_site.views import home, account, quote
 from apps.core.views import health
-from apps.dashboard.views import dashboard, team
+from apps.dashboard.views import dashboard
+from apps.dashboard import operations as ops
 from apps.portal.views import portal
 
 urlpatterns = [
+    path("panel/web/",editor.edit,name="web_editor"),
+    path("panel/web/version/<int:version>/",editor.preview,name="web_version"),
+    path("panel/web/vista/",editor.preview,name="web_preview"),
+    path("panel/tareas/",ops.tasks,name="desk_tasks"),
+    path("panel/tareas/<int:pk>/estado/",ops.task_state,name="task_state"),
+    path("panel/entregas/<uuid:pk>/tarea/",ops.task_edit,name="task_add"),
+    path("panel/entregas/<uuid:pk>/tarea/<int:task_id>/",ops.task_edit,name="task_edit"),
+    path("panel/solicitudes/<int:pk>/seguimiento/",ops.follow,name="desk_follow"),
+    path("panel/configuracion/",ops.settings_page,name="desk_settings"),
     path("panel/clientes/",desk.directory,name="desk_clients"),
     path("panel/clientes/nuevo/", desk.new_client, name="desk_new"),
     path("panel/clientes/<int:pk>/",desk.client,name="desk_client"),
@@ -51,7 +62,8 @@ urlpatterns = [
     path("portal/original/<int:pk>/", deliveries.content, {"download":True}, name="download"),
     path("portal/favorito/<int:pk>/", deliveries.favorite, name="favorite"),
     path("panel/", dashboard, name="dashboard"),
-    path("panel/equipo/", team, name="team"),
+    path("panel/equipo/", ops.team, name="team"),
+    path("panel/equipo/nuevo/", ops.staff_new, name="desk_staff_new"),
     path("admin/", admin.site.urls),
     path("health/", health, name="health"),
 ]

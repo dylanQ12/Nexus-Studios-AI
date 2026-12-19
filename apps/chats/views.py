@@ -1,9 +1,6 @@
-import asyncio
-import json
-import time
-from decimal import Decimal
 from uuid import UUID
-from asgiref.sync import sync_to_async
+from datetime import datetime, timedelta, time
+from .generation import generate, sync_iter
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.db.models import Q
@@ -25,6 +22,11 @@ from .models import Thread, Turn, Usage
 from .rendering import render_answer
 
 
+def today_window():
+    start = timezone.make_aware(datetime.combine(timezone.localdate(), time.min))
+    return {"created__gte": start, "created__lt": start + timedelta(days=1)}
+
+
 def scope(user):
     if not user.is_authenticated:
         return "public"
@@ -39,7 +41,7 @@ def mine(user):
 
 @never_cache
 def page(request):
-    counts = Usage.objects.filter(user_id=request.user.pk, created__date=timezone.localdate()).aggregate(
+    counts = Usage.objects.filter(user_id=request.user.pk, **today_window()).aggregate(
         i=Sum("input_tokens"), o=Sum("output_tokens")) if request.user.is_superuser else {}
     return render(request,"chat.html",{"engines":allowed(request.user),"scope":scope(request.user),
         "tokens":(counts.get("i") or 0)+(counts.get("o") or 0)})
@@ -112,92 +114,6 @@ def probe(request):
         return JsonResponse({"error":"Sin conexión. Revisa el servicio o la clave en el servidor."},status=503)
 
 
-def event(kind, **data):
-    return "data: "+json.dumps(dict(kind=kind,**data),ensure_ascii=False)+"\n\n"
-
-
-from django.db import connections
-from functools import wraps
-
-
-def close_worker_db(fn):
-    @wraps(fn)
-    def wrapped(*args, **kwargs):
-        try:
-            return fn(*args, **kwargs)
-        finally:
-            connections.close_all()
-    return wrapped
-
-
-@close_worker_db
-@transaction.atomic
-def finish(turn, text, state, meta, user_id, engine, prompt, started):
-    if turn:
-        Turn.objects.filter(pk=turn.pk).update(answer=text,status=state)
-    if not engine:
-        return "Información del estudio"
-    measured=all(type(meta.get(k)) is int and 0<=meta[k]<10**8 for k in ("prompt_tokens","completion_tokens"))
-    inp=meta["prompt_tokens"] if measured else (len(prompt)+3)//4
-    out=meta["completion_tokens"] if measured else (len(text)+3)//4
-    cost=None
-    origin="Local" if engine.provider!="router" else "Sin dato"
-    if engine.provider=="router":
-        if isinstance(meta.get("cost"),(int,float)) and 0<=meta["cost"]<10**7:
-            cost=Decimal(str(meta["cost"]))
-            origin="Reportado"
-        elif engine.input_rate is not None and engine.output_rate is not None:
-            cost=(engine.input_rate*inp+engine.output_rate*out)/1000000
-            origin="Estimado"
-    Usage.objects.create(user_id=user_id,provider=engine.provider,model=engine.model,status=state,
-                         latency_ms=int((time.monotonic()-started)*1000),input_tokens=inp,
-                         output_tokens=out,estimated=not measured,cost=cost,cost_source=origin)
-    price=f" · USD {cost:.7f} ({origin.lower()})" if cost is not None else (" · Local" if origin=="Local" else " · Costo desconocido")
-    return f"{'' if measured else '≈ '}{inp} entrada · {out} salida"+price
-
-
-async def generate(thread_id, turn, user_id, question, engine, messages, result, show_usage=False):
-    started=time.monotonic()
-    text=""
-    state="interrupted"
-    meta={}
-    notice=""
-    try:
-        yield event("start",id=thread_id,pk=turn.pk if turn else None,engine=engine.pk if engine else None,model=(engine.label if engine else "Datos del estudio") if show_usage else "")
-        if engine:
-            async with asyncio.timeout(300 if engine.premium else 150):
-                async for delta in providers.stream(engine,messages,meta):
-                    if len(text)+len(delta)>48000:
-                        raise ValueError("output limit")
-                    text+=delta
-                    yield event("text",value=delta)
-            if not text.strip():
-                raise ValueError("no content")
-        else:
-            text=result
-            yield event("text",value=text)
-        state="done"
-    except Exception as exc:
-        notice=providers.explanation(exc) if show_usage else "No pude completar la respuesta. Inténtalo más tarde."
-        state="failed"
-    finally:
-        metrics=await asyncio.shield(sync_to_async(finish,thread_sensitive=False)(
-            turn,text,state,meta,user_id,engine,"".join(m["content"] for m in messages),started))
-    yield event("end",status=state,notice=notice,html=render_answer(text,bool(engine)),**({"metrics":metrics} if show_usage else {}))
-
-
-def sync_iter(iterator):
-    with asyncio.Runner() as runner:
-        try:
-            while True:
-                try:
-                    yield runner.run(anext(iterator))
-                except StopAsyncIteration:
-                    break
-        finally:
-            runner.run(iterator.aclose())
-
-
 @never_cache
 @require_POST
 @transaction.atomic
@@ -249,9 +165,9 @@ def ask(request):
             return JsonResponse({"error":"Confirma el envío a OpenRouter."},status=400)
         if not engine.premium:
             get_user_model().objects.select_for_update().only("pk").get(pk=user.pk)
-            today=timezone.localdate()
-            used=Usage.objects.filter(user=user,created__date=today,provider="router").count()
-            pending=Turn.objects.filter(thread__owner=user,provider="router",status="pending",created__date=today).count()
+            window=today_window()
+            used=Usage.objects.filter(user=user,provider="router",**window).count()
+            pending=Turn.objects.filter(thread__owner=user,provider="router",status="pending",**window).count()
             if used+pending>=20:
                 return JsonResponse({"error":"Llegaste al límite diario de 20 consultas externas. Puedes seguir consultando datos del estudio."},status=429)
     if not engine and result is None:
@@ -265,7 +181,7 @@ def ask(request):
         messages=[{"role":"system","content":direction(profile) if engine.premium else CLIENT_PROMPT}]
         if thread and request.POST.get("memory") != "off":
             previous=thread.turns.filter(pk__in=tree.ancestors(parent),status="done",engine=engine,provider=engine.provider,
-                                         model=engine.model).order_by("-pk")[:limit]
+                                         model=engine.model).only("question","answer").order_by("-pk")[:limit]
             history=[]
             for prev in previous:
                 if len(prev.question)>=remaining:

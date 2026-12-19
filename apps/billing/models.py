@@ -66,6 +66,8 @@ class Quote(Record):
 
     @property
     def balance(self):
+        if hasattr(self,"net_due"):
+            return self.net_due
         return self.total-self.paid-self.credit if self.state=="sale" else Decimal("0.00")
 
     @property
@@ -83,6 +85,7 @@ class Entry(Record):
     note=models.CharField(max_length=160)
     class Meta:
         ordering=["-pk"]
+        indexes=[models.Index(fields=["created"],name="entry_created_idx")]
         constraints=[
             models.CheckConstraint(condition=models.Q(amount__gt=0),name="positive_entry"),
             models.CheckConstraint(condition=models.Q(kind__in=["pay","credit"],quote__isnull=False)|models.Q(kind__in=["expense","income"],quote__isnull=True),name="entry_relation"),

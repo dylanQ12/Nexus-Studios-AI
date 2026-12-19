@@ -13,3 +13,8 @@ html:root[data-theme],html:root:not([data-theme]){
 #site-name a{display:flex;align-items:center;gap:9px;font:bold var(--nx-wordmark) system-ui;letter-spacing:var(--nx-tracking)}
 #site-name small{font:500 var(--nx-studios) system-ui;letter-spacing:.16em}
 .module h2,.module caption,.inline-group h2{background:var(--nx-action);color:white}
+#content h1{font:550 clamp(1.45rem,2.4vw,2rem)/1.2 var(--nx-text);letter-spacing:-.035em}
+#content .module{border:1px solid var(--nx-line);border-radius:12px;overflow:auto}
+#content .submit-row{border-radius:12px}
+#content .button,#content input[type=submit]{border-radius:8px}
+#header #user-tools a{line-height:2}

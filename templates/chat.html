@@ -1,9 +1,9 @@
 {% load static %}<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
-<title>Nexus AI · Nexus Studios</title><script src="{% static 'theme.js' %}?v=110"></script>
+<title>Nexus AI · Nexus Studios</title><script defer src="{% static 'theme.js' %}?v=110"></script>
 <link rel="icon" href="{% static 'nexus.svg' %}" type="image/svg+xml">
 <link rel="stylesheet" href="{% static 'nexus.css' %}?v=111">
-<link rel="stylesheet"  href="{% static 'chat.css' %}?v=104"><script defer src="{% static 'chat.js' %}?v=104"></script></head>
+<link rel="stylesheet"  href="{% static 'chat.css' %}?v=104"><script defer src="{% static 'chat.js' %}?v=120"></script></head>
 <body data-auth="{{ user.is_authenticated|yesno:'yes,no' }}">
 <aside id="side">
 <div class="row"><div class="brand"><span class="nx-mark" aria-hidden="true"></span>NEXUS <small>STUDIOS</small></div><button id="fold" aria-label="Cerrar barra lateral">×</button></div>

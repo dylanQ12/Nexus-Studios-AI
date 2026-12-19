@@ -3,7 +3,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
 main{display:grid;grid-template-columns:52% 48%;min-height:100vh;min-height:100dvh}
 aside,section{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
-aside{background:linear-gradient(180deg,#08132377,transparent 40%,#050e1bce),url(lago.jpg) center/cover;color:white;padding:clamp(32px,5vw,96px)}
+aside{background:linear-gradient(180deg,#08132377,transparent 40%,#050e1bce),url(lago.webp) center/cover;color:white;padding:clamp(32px,5vw,96px)}
 .brand{display:flex;align-items:center;gap:9px;letter-spacing:var(--nx-tracking);font-size:var(--nx-wordmark);font-weight:700;color:white}
 .brand small{font-size:var(--nx-studios);font-weight:500}
 .caption{font:clamp(46px,5.7vw,115px)/1 Georgia,serif;letter-spacing:-.055em}

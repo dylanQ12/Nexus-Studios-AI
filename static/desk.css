@@ -146,3 +146,36 @@ header{background:color-mix(in srgb,var(--nx-bg) 85%,transparent);backdrop-filte
 @media(prefers-reduced-motion:no-preference){.metrics a,.cta{transition:transform .25s,border-color .25s}.metrics a:hover,.cta:hover{transform:translateY(-2px)}}
 @media(max-width:480px){.metrics small{font-size:12px}.metrics a{padding:13px}.metrics a:after{right:14px;bottom:15px}.metrics b{font-size:24px}.wrap{margin-top:16px}.jump button{float:none;margin:0 0 8px}}
 @media(min-width:741px){#proyectos .filter{width:min(100%,570px);flex-wrap:nowrap}#proyectos .filter input[type=search]{flex:1;min-width:0}}
+
+/* Producción */
+html body .wrap h1{font-size:clamp(1.8rem,3vw,2.6rem);line-height:1.15;margin:4px 0 10px}
+.section-tag{font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:var(--nx-muted)}
+.metrics a{position:relative;overflow:hidden;isolation:isolate}
+.metrics a:before{content:"";width:4px;position:absolute;inset:20% auto 20% 0;background:#628bee;border-radius:0 4px 4px 0}
+.metrics a:nth-child(2):before{background:#e26477}
+.metrics a:nth-child(3):before{background:#e5a73f}
+.metrics a:nth-child(4):before{background:#38b3a1}
+.shortcuts,.stateform{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0}
+.shortcuts a{font-size:13px;padding:9px 13px;border:1px solid var(--nx-line);border-radius:24px;background:var(--nx-card)}
+.shortcuts a:hover{background:var(--nx-selection)}
+.shortcuts a:last-child{margin-left:auto}
+#agenda .agenda{background:radial-gradient(ellipse at 100% 0,var(--nx-selection),transparent 85%),var(--nx-card)}
+.legend{flex-wrap:wrap;gap:8px 15px}
+.legend span:nth-child(3):before,.calendar i:is([data-types*="Contacto"],[data-types*="Tarea"]):not([data-types*="Evento"],[data-types*="Entrega"]){background:#36b79b}
+.edit select,.filter select,.stateform select{max-width:100%;min-width:0}
+.edit select{display:block;width:100%;margin-top:6px}
+#proyectos{scroll-margin-top:90px;margin-top:32px}
+.row[data-project]{border:1px solid var(--nx-line);border-radius:14px;padding:16px 20px;background:var(--nx-card);margin-bottom:9px}
+.row[data-project]:hover{border-color:var(--nx-link)}
+.pill{display:inline-flex;align-items:center;gap:7px;line-height:1.4}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+progress{width:100%;height:7px;accent-color:var(--nx-action)}
+.card .task{overflow-wrap:anywhere}
+@media(max-width:740px){
+ .shortcuts{gap:7px}.shortcuts a{font-size:12px;padding:9px 11px}
+ .row[data-project]{padding:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .row[data-project]>div:nth-child(even){justify-self:stretch}
+ .edit select,.filter select,.stateform select{font-size:16px}
+ .calendar button{min-width:0}
+ .line>*{max-width:100%}
+}

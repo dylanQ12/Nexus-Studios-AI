@@ -1,0 +1,5 @@
+# Copiar a /etc/nginx/nexus-enabled/brotli.conf solo con ngx_http_brotli_filter_module.
+brotli on;
+brotli_min_length 1024;
+brotli_comp_level 5;
+brotli_types text/css text/javascript application/javascript image/svg+xml;

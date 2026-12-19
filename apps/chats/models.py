@@ -48,5 +48,6 @@ class Usage(models.Model):
     cost_source = models.CharField(max_length=20,default="Sin dato")
 
     class Meta:
+        indexes = [models.Index(fields=["created"],name="usage_created_idx")]
         verbose_name = "registro de consumo"
         verbose_name_plural = "consumo de IA"

@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 from django import forms
+from django.template.loader import render_to_string
 from django.contrib.admin.widgets import AdminFileWidget
 from django.contrib import admin
 from django.core.files.base import ContentFile
@@ -56,6 +57,16 @@ def film(file):
 class PortfolioWidget(AdminFileWidget):
     template_name = "portfolio_file.html"
 
+    def render(self, name, value, attrs=None, renderer=None):
+        # Django renders the native input. The surrounding project template
+        # must use the project loader, without linking to private media.
+        context = self.get_context(name, value, attrs)
+        attrs = context["widget"]["attrs"].copy()
+        attrs.pop("checked", None)
+        attrs["accept"] = "video/mp4" if name in ("reel", "clip") else "image/jpeg,image/png,image/webp"
+        context["file_input"] = forms.FileInput().render(name, None, attrs, renderer)
+        return render_to_string(self.template_name, context)
+
 
 class ProjectForm(forms.ModelForm):
     class Meta:
@@ -73,8 +84,14 @@ class ProjectForm(forms.ModelForm):
 class BrandForm(forms.ModelForm):
     class Meta:
         model = Brand
-        widgets = {key: PortfolioWidget for key in ['logo', 'poster', 'reel']}
+        widgets = {key: PortfolioWidget for key in ['logo', 'poster', 'reel', 'portrait', 'social']}
         fields = "__all__"
+
+    def clean_portrait(self):
+        return photo(self.cleaned_data['portrait'])
+
+    def clean_social(self):
+        return photo(self.cleaned_data['social'])
 
     def clean_poster(self):
         return photo(self.cleaned_data["poster"])
@@ -89,6 +106,15 @@ class BrandForm(forms.ModelForm):
 @admin.register(Brand)
 class Identity(admin.ModelAdmin):
     form = BrandForm
+ 
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def save_model(self, request, obj, form, change):
+        if change:
+            obj.save(update_fields=form.changed_data)
+        else:
+            super().save_model(request, obj, form, change)
 
     def has_add_permission(self, request):
         return super().has_add_permission(request) and not Brand.objects.exists()

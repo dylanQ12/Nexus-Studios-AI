@@ -51,13 +51,15 @@ async def stream(engine, messages, usage):
     payload = dict(model=engine.model,messages=messages,stream=True,max_tokens=engine.max_tokens,
                    temperature=engine.temperature,top_p=engine.top_p)
     if engine.provider=="router":
+        # Only compatible routes within OpenRouter. Never resend local chats remotely.
+        payload["provider"]={"allow_fallbacks":True,"data_collection":"deny"}
         if engine.premium:
             payload.pop("temperature")
             payload.pop("top_p")
             payload.update(reasoning={"effort":getattr(engine,"effort","low"),"exclude":True},
-                           provider={"data_collection":"deny","require_parameters":True})
+                           provider={**payload["provider"],"require_parameters":True})
         payload["stream_options"]={"include_usage":True}
-    async with httpx.AsyncClient(timeout=httpx.Timeout(150 if engine.premium else 65,connect=7),trust_env=False,follow_redirects=False) as client:
+    async with httpx.AsyncClient(timeout=httpx.Timeout(150 if engine.premium else 65,connect=7,write=12,pool=5),trust_env=False,follow_redirects=False) as client:
         async with client.stream("POST", BASE[engine.provider]+"/chat/completions",
                                  headers=headers(engine.provider),json=payload) as response:
             response.raise_for_status()
@@ -74,7 +76,9 @@ async def stream(engine, messages, usage):
                 event=json.loads(raw)
                 if event.get("error"):
                     raise ValueError("provider error")
-                usage.update(event.get("usage") or {})
+                stats=event.get("usage")
+                if isinstance(stats,dict):
+                    usage.update({k:stats[k] for k in ("cost","prompt_tokens","completion_tokens") if k in stats})
                 for choice in event.get("choices",[]):
                     reason = choice.get("finish_reason")
                     if reason in ("error", "content_filter"):

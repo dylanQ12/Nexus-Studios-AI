@@ -1,3 +1,8 @@
+# Incluir en http, por ejemplo desde conf.d. Solo hashes de ManifestStaticFilesStorage.
+map $uri $nexus_cache {
+    default "public, max-age=300, must-revalidate";
+    "~*^/static/.+\.[0-9a-f]{12}\.(css|js|woff2|webp|avif|jpe?g|png|svg|ico|mp4|webm)$" "public, max-age=31536000, immutable";
+}
 # Reemplaza nexus.example por tu dominio y comprueba las rutas TLS.
 server {
     listen 80;
@@ -11,8 +16,17 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/nexus.example/privkey.pem;
     client_max_body_size 512m;
     access_log off;
+    gzip on;
+    gzip_min_length 1024;
+    gzip_comp_level 5;
+    gzip_vary on;
+    # text/html es implícito
+    gzip_types text/css text/javascript application/javascript image/svg+xml;
+    # Activar el fragmento únicamente si ngx_brotli está instalado.
+    include /etc/nginx/nexus-enabled/brotli*.conf;
     location ^~ /static/ {
         alias /srv/nexus/public/;
+        add_header Cache-Control $nexus_cache;
         add_header X-Content-Type-Options nosniff always;
     }
     location ^~ /media/ { return 404; }

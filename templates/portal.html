@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ project.title|default:"Mis proyectos" }} · Nexus Studios</title>
-<script src="{% static 'theme.js' %}?v=110"></script>
+<script defer src="{% static 'theme.js' %}?v=110"></script>
 <link rel="icon" href="{% static 'nexus.svg' %}" type="image/svg+xml">
 <link rel="stylesheet" href="{% static 'nexus.css' %}?v=111">
-<link rel="stylesheet"  href="{% static 'style.css' %}?v=41">
+<link rel="stylesheet"  href="{% static 'style.css' %}?v=120">
 <link rel="stylesheet" href="{% static 'portal.css' %}?v=110">
-<script defer src="{% static 'portal.js' %}?v=31"></script>
+<script defer src="{% static 'portal.js' %}?v=120"></script>
 </head>
 <body class="client-gallery">
 <nav><div class="logo"><span class="nx-mark" aria-hidden="true"></span>NEXUS <small>STUDIOS</small></div>
@@ -52,7 +52,7 @@
 <p id="notice" role="alert"></p>
 <dialog aria-label="Vista ampliada">
 <div class="dock"><button id="slide">Presentación</button><button id="zoom">Zoom 2×</button><button id="heart" aria-label="Favorito">♡</button><a id="save" hidden>Descargar</a><button id="close">Cerrar ×</button></div>
-<div class="stage"><img alt="" hidden><video hidden controls playsinline></video></div>
+<div class="stage"><img alt="" hidden><video hidden controls playsinline preload="none"{% if cover %} poster="{% url 'thumb' cover.pk %}"{% endif %}></video></div>
 <div class="controls"><button id="prev" aria-label="Anterior">←</button><span></span><button id="next" aria-label="Siguiente">→</button></div></dialog>
 {% else %}<p>Las fotos y videos aparecerán aquí cuando el estudio los añada.</p>{% endif %}
 {% else %}

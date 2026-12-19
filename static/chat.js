@@ -339,7 +339,8 @@
             label=data.model||'';card.meta.textContent='Preparando respuesta…';card.answer.style.whiteSpace='pre-wrap';
           }else if(data.kind==='text'){
             if(!card.answer.firstChild)card.meta.textContent=label;
-            card.answer.append(document.createTextNode(data.value));
+            if(card.answer.lastChild?.nodeType===Node.TEXT_NODE)card.answer.lastChild.appendData(data.value);
+            else card.answer.append(document.createTextNode(data.value));
           }else if(data.kind==='end'){
             ended=true;card.answer.style.whiteSpace='';card.answer.innerHTML=data.html;
             card.meta.textContent=[label,data.metrics].filter(Boolean).join(' · ');

@@ -83,6 +83,7 @@
     video.hidden=!isVideo;
     if(isVideo)video.src=button.dataset.src;
     else{
+      if(video.hasAttribute("src")){video.removeAttribute("src");video.load();}
       img.src=button.dataset.src;img.alt=button.dataset.name;
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches)img.animate([{opacity:.25},{opacity:1}],420);
     }

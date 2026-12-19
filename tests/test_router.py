@@ -56,6 +56,13 @@ class RouterTests(TransactionTestCase):
         self.run_chat(ok(),thread=events[0]["id"],memory="off")
         self.assertEqual(len(self.payload["messages"]),2)
 
+    def test_fallback_and_invalid_content(self):
+        result=self.run_chat(httpx.Response(200,text='data: {"choices":[{"delta":{"content":"\\u0000"}}]}\n\ndata: [DONE]\n\n'))
+        self.assertTrue(self.payload["provider"]["allow_fallbacks"])
+        self.assertEqual(self.payload["provider"]["data_collection"],"deny")
+        self.assertEqual(result[-1]["status"],"failed")
+        self.assertEqual(Turn.objects.get().answer,"")
+
     def test_errors(self):
         result=self.run_chat(httpx.Response(402,text="private"))
         self.assertIn("Crédito",result[-1]["notice"])

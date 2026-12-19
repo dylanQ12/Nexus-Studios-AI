@@ -9,7 +9,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Q, Count, F, Value
+from django.db.models import Q, Count, F, Value, Sum
 from django.db.models.functions import Concat
 from django.views.decorators.cache import never_cache
 from django.urls import reverse
@@ -20,8 +20,8 @@ from django.views.decorators.http import require_POST
 from apps.accounts.models import User
 from apps.portal.models import Gallery
 from apps.public_site.models import Inquiry
-from apps.billing.models import Quote
-from .models import Contact, Production
+from apps.billing.balances import balances
+from .models import Contact, Production, Assignment, FollowUp
 
 
 def manager(fn):
@@ -65,6 +65,10 @@ def calendar_data(request,today):
         for day,label in [(g.date,"Evento"),(g.due,"Entregada" if g.stage=="done" else "Entrega")]:
             if day and start<=day<=last:
                 dates.setdefault(day,[]).append((label,g))
+    for task in Assignment.objects.filter(due__range=(start,last)).exclude(state="done").select_related("owner").only("project_id","due","title","owner__username"):
+        dates.setdefault(task.due,[]).append(("Tarea",task))
+    for call in FollowUp.objects.filter(next_date__range=(start,last),inquiry__handled=False).select_related("inquiry").only("next_date","inquiry__name"):
+        dates.setdefault(call.next_date,[]).append(("Contacto",call))
     selection=today if start<=today<=last else min(dates,default=start)
     try:
         selected = date.fromisoformat(request.GET.get("dia", ""))
@@ -83,8 +87,14 @@ def paginate(request,qs):
 
 def home(request):
     if not request.user.manager:
-        return render(request,"space.html",{"area":"Panel del equipo"})
+        tasks=Assignment.objects.filter(owner=request.user).select_related("project").only(
+            "title","state","due","project__title")
+        done=request.GET.get("estado")=="done"
+        tasks=tasks.filter(state="done") if done else tasks.exclude(state="done")
+        return render(request,"space.html",dict(area="Panel del equipo",my_tasks=paginate(request,tasks),
+            done=done,today=timezone.localdate()))
     ctx=common("home")
+    ctx["pending_tasks"]=Assignment.objects.exclude(state="done").count()
     ctx.update(calendar_data(request,ctx["today"]))
     return projects(request,ctx)
 
@@ -155,9 +165,9 @@ def client(request,pk):
         Contact.objects.update_or_create(client=person,defaults=form.cleaned_data)
         messages.success(request,"Ficha actualizada.")
         return redirect(request.get_full_path())
-    quotes=Quote.objects.filter(client=person).prefetch_related("entries")
+    quotes=balances().filter(client=person).annotate(paid_total=Sum("entries__amount",filter=Q(entries__kind="pay"),default=0)).only("service","state","valid").order_by("-pk")
     return render(request,"desk.html",dict(common("client"),**listing(request,"clients"),person=person,form=form,
-        docs=quotes,due=sum(d.balance for d in quotes),jobs=Gallery.objects.filter(client=person)))
+        docs=quotes,due=sum(d.balance for d in quotes),jobs=Gallery.objects.filter(client=person).only("stage","title")))
 
 
 class PlanForm(forms.ModelForm):
@@ -177,19 +187,28 @@ class PlanForm(forms.ModelForm):
 @transaction.atomic
 def plan(request,pk):
     job=get_object_or_404(Gallery.objects.select_for_update() if request.method=="POST" else Gallery.objects.all(),pk=pk)
-    form=PlanForm(request.POST if request.method=="POST" else None,instance=Production.objects.filter(project=job).first())
+    from .operations import Schedule
+    schedule_post=request.method=="POST" and request.POST.get("action")=="schedule"
+    schedule=Schedule(request.POST if schedule_post else None,instance=job)
+    if schedule_post and schedule.is_valid():
+        job.save(update_fields=["date","due","stage"])
+        messages.success(request,"Fechas y etapa actualizadas. Si usas Google Calendar, vuelve a enviar los cambios.")
+        return redirect(request.get_full_path())
+    if schedule_post:
+        job.refresh_from_db()
+    form=PlanForm(request.POST if request.method=="POST" and not schedule_post else None,instance=Production.objects.filter(project=job).first())
     if request.method=="POST" and form.is_valid():
         Production.objects.update_or_create(project=job,defaults=form.cleaned_data)
         messages.success(request,"Avance guardado. La etapa y los archivos de la galería se conservan.")
         return redirect(request.get_full_path())
-    return render(request,"desk.html",dict(common("plan"),**listing(request,"deliveries",job),job=job,form=form))
+    return render(request,"desk.html",dict(common("plan"),**listing(request,"deliveries",job),job=job,form=form,schedule=schedule,assignments=job.assignments.select_related("owner")))
 
 
 @manager
 def inbox(request):
     term=request.GET.get("q","").strip()[:100]
     mode=request.GET.get("estado")=="done"
-    qs=Inquiry.objects.select_related("service").filter(handled=mode).order_by("-created","-pk")
+    qs=Inquiry.objects.select_related("service","followup").filter(handled=mode).order_by("-created","-pk")
     if term:
         qs=qs.filter(Q(name__icontains=term)|Q(email__icontains=term)|Q(service__name__icontains=term))
     return render(request,"desk.html",dict(common("inbox"),q=term,mode="done" if mode else "open",page=paginate(request,qs)))
@@ -219,7 +238,13 @@ class AddClient(UserCreationForm):
 def new_client(request):
     if not request.user.is_superuser:
         raise PermissionDenied
-    form = AddClient(request.POST if request.method == "POST" else None)
+    initial={}
+    source=request.GET.get("solicitud","")
+    if source.isascii() and source.isdigit() and len(source)<12:
+        inquiry=get_object_or_404(Inquiry,pk=int(source))
+        first,_,last=inquiry.name.partition(" ")
+        initial=dict(email=inquiry.email,first_name=first,last_name=last)
+    form = AddClient(request.POST if request.method == "POST" else None,initial=initial)
     if request.method == "POST" and form.is_valid():
         person = form.save(commit=False)
         person.role = User.Role.CLIENT

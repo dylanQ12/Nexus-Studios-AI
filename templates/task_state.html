@@ -1,0 +1,6 @@
+<form class="stateform" method="post" action="{% url 'task_state' item.pk %}">{% csrf_token %}
+<select aria-label="Estado de {{ item.title }}" name="state">
+<option value="wait" {% if item.state == 'wait' %}selected{% endif %}>Pendiente</option>
+<option value="active" {% if item.state == 'active' %}selected{% endif %}>En curso</option>
+<option value="done" {% if item.state == 'done' %}selected{% endif %}>Completada</option>
+</select><button>Guardar</button></form>

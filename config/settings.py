@@ -5,14 +5,16 @@ from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / ".env", interpolate=False)
-if os.getenv("LOCALAPPDATA"):
+PRODUCTION = os.getenv("DJANGO_SETTINGS_MODULE") == "config.production"
+if not PRODUCTION:
+    load_dotenv(BASE_DIR / ".env", interpolate=False)
+if not PRODUCTION and os.getenv("LOCALAPPDATA"):
     load_dotenv(Path(os.environ["LOCALAPPDATA"]) / "NexusStudios" / "google.env", interpolate=False)
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
 if len(SECRET_KEY) < 50:
     raise ImproperlyConfigured("Configura DJANGO_SECRET_KEY con al menos 50 caracteres.")
 DEBUG = os.getenv("DJANGO_DEBUG") == "1"
-ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+ALLOWED_HOSTS = [h.strip() for h in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")]
 DATABASES = {"default": {
     "ENGINE": "django.db.backends.postgresql",
     "NAME": os.getenv("PGDATABASE", "nexus_ai"),
@@ -104,6 +106,29 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 # Keep the optional OpenRouter key outside the project and OneDrive.
 NEXUS_ROUTER_FILE = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".config") / "NexusStudios" / "openrouter.env"
-if NEXUS_ROUTER_FILE.is_file() and not os.environ.get("OPENROUTER_API_KEY"):
+if not PRODUCTION and NEXUS_ROUTER_FILE.is_file() and not os.environ.get("OPENROUTER_API_KEY"):
     from dotenv import dotenv_values
     os.environ["OPENROUTER_API_KEY"] = dotenv_values(NEXUS_ROUTER_FILE, interpolate=False).get("OPENROUTER_API_KEY") or ""
+
+# Public demonstration videos only. Never expose MEDIA_ROOT to this origin.
+from urllib.parse import urlsplit
+from django.core.validators import URLValidator
+from django.core.exceptions import ValidationError
+
+
+def video_base(raw):
+    value = raw.strip().rstrip("/")
+    if not value:
+        return ""
+    try:
+        URLValidator(schemes=["https"])(value)
+        url = urlsplit(value)
+        if (url.username is not None or url.query or url.fragment or
+                any(c in value for c in (" ", ";", chr(39), chr(92), chr(34), "?", "#")) or url.port == 0):
+            raise ValueError
+    except (ValidationError, ValueError):
+        raise ImproperlyConfigured("MEDIA_CDN_URL requiere una base HTTPS sin credenciales ni parámetros.") from None
+    return value
+
+
+MEDIA_CDN_URL = video_base(os.getenv("MEDIA_CDN_URL",""))

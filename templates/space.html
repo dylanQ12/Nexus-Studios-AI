@@ -2,13 +2,18 @@
 {% load static %}
 {% block title %}{{ area }}{% endblock %}
 {% block content %}
-<div class="profile"><img width="48" height="48" src="{% static 'avatar' %}{{ user.avatar }}.png" alt="">{{ user.role_label }}</div>
+<div class="profile"><img width="48" height="48" src="{% with n=user.avatar|stringformat:'s' %}{% static 'avatar'|add:n|add:'.png' %}{% endwith %}" alt="">{{ user.role_label }}</div>
 <h1>{{ area }}</h1>
 {% if members %}
 {% for person in members %}<div class="line">{{ person.username }} <small>{{ person.role_label }}</small></div>{% endfor %}
 <a href="/mi-cuenta/">Volver al panel</a>
 {% else %}
 <p>Hola, {{ user.first_name|default:user.username }}.</p>
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+<h2>Mis tareas</h2><a href="?estado={% if done %}open{% else %}done{% endif %}">{% if done %}Ver pendientes{% else %}Ver completadas{% endif %} →</a>
+{% for item in my_tasks %}<article><h3>{{ item.title }}</h3><p>{{ item.project.title }} · {{ item.due|date:"d M Y" }}{% if item.due < today and not done %} · Vencida{% endif %}</p>{% include "task_state.html" %}</article>{% empty %}<p>Sin tareas en esta vista.</p>{% endfor %}
+{% if my_tasks.has_previous %}<a href="{% querystring page=my_tasks.previous_page_number %}">Anterior</a>{% endif %}
+{% if my_tasks.has_next %}<a href="{% querystring page=my_tasks.next_page_number %}">Siguiente</a>{% endif %}
 <a class="line" href="/ia/">Nexus AI <span>→</span></a>
 {% if user.manager %}<a class="line" href="/panel/analitica/">Analítica del estudio <span>→</span></a>{% endif %}
 {% if user.manager %}<a class="line" href="/google/">Google Drive y Calendar <span>→</span></a>{% endif %}
