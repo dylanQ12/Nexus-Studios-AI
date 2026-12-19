@@ -1,226 +1,89 @@
-Nexus Studios AI
+# Nexus Studios AI
 
-Plataforma integral de gestión empresarial, producción audiovisual e inteligencia artificial.
+Plataforma web modular en Django que integra gestión operativa, portal de clientes, facturación, sitio público/portafolio, chat multi-rama y orquestación de inteligencia artificial (remota y local).
 
-"Versión" (https://img.shields.io/badge/versión-1.0.1--dev-8055d9)
-"Django" (https://img.shields.io/badge/Django-5.2_LTS-092e20)
-"Python" (https://img.shields.io/badge/Python-3.12-3776ab)
-"PostgreSQL" (https://img.shields.io/badge/PostgreSQL-18.7-336791)
-"Estado" (https://img.shields.io/badge/estado-mantenimiento-orange)
-"Arquitectura" (https://img.shields.io/badge/arquitectura-modular-blue)
+## Módulos principales (`apps/`)
 
-Descripción
+* **accounts:** autenticación, perfiles y administración de cuentas.
+* **ai:** proveedores de IA (`providers.py`), políticas (`policy.py`), dirección (`direction.py`) y comando de enrutamiento (`nexus_router.py`).
+* **billing:** registros contables, balances (`balances.py`), exportaciones (`exports.py`), borradores fiscales y utilidades SRI (`sri.py`).
+* **chats:** conversaciones, ramas (`branches.py`), generación (`generation.py`) y renderizado (`rendering.py`).
+* **core:** utilidades y vistas base.
+* **dashboard:** escritorio operativo (`desk.py`), analítica (`analytics.py`) y operaciones (`operations.py`).
+* **integrations:** integraciones externas, incluyendo flujo con Google (`google.py`).
+* **knowledge:** base de conocimiento, FAQs y búsqueda (`search.py`).
+* **portal:** espacio de cliente (`client.py`), pruebas (`proofs.py`), estudio (`studio.py`) y funciones premium (`premium.py`).
+* **portfolio:** portafolio y estudio web con historial de páginas.
+* **public_site:** sitio público y editor (`editor.py`).
+* **safety:** middleware (`middleware.py`), modelos y vistas de seguridad y moderación.
+* **services:** catálogo y administración de servicios.
 
-Nexus Studios AI es una plataforma web de gestión empresarial orientada a estudios audiovisuales, profesionales creativos y organizaciones que requieren centralizar sus operaciones administrativas, comerciales y multimedia mediante herramientas digitales e inteligencia artificial.
+## Estructura del proyecto
 
-El proyecto está desarrollado sobre Django y PostgreSQL, con una arquitectura modular diseñada para facilitar su mantenimiento, escalabilidad, seguridad y evolución tecnológica.
-
-Estado del proyecto
-
-Versión de referencia: 1.0.0
-
-Versión en desarrollo: 1.0.1-dev
-
-Fase actual: mantenimiento, estabilización, auditoría de seguridad y pruebas integrales.
-
-El desarrollo actual prioriza la consolidación de funcionalidades existentes, la reducción de deuda técnica y la preparación para entornos de producción.
-
-Funcionalidades
-
-Gestión empresarial
-
-- Administración de usuarios, empleados y clientes.
-- Gestión de roles y permisos.
-- CRM y seguimiento de clientes.
-- Gestión financiera y comercial.
-- Proformas y documentación comercial.
-- Analítica empresarial.
-
-Producción audiovisual
-
-- Portafolio de servicios y proyectos.
-- Gestión de contenido multimedia.
-- Galerías privadas para clientes.
-- Descarga de archivos y paquetes ZIP.
-- Administración del contenido del sitio web.
-
-Inteligencia artificial
-
-- Interfaz de conversaciones con IA.
-- Generación de respuestas mediante streaming.
-- Historial de conversaciones.
-- Integración con proveedores de inteligencia artificial.
-- Control de solicitudes y tratamiento de errores.
-
-Seguridad
-
-- Autenticación y autorización de usuarios.
-- Autenticación de dos factores (2FA).
-- Gestión de sesiones.
-- Protección CSRF.
-- Content Security Policy (CSP).
-- Configuración mediante variables de entorno.
-- Separación de recursos públicos y privados.
-- Configuración específica para producción.
-
-La disponibilidad y el grado de validación de cada funcionalidad dependen del estado de implementación y de las pruebas correspondientes.
-
-Tecnologías
-
-Componente| Tecnología
-Backend| Django 5.2 LTS
-Lenguaje| Python 3.12
-Base de datos| PostgreSQL 18.7
-Frontend| HTML5, CSS3 y JavaScript
-Servidor ASGI| Uvicorn
-Cliente HTTP| HTTPX
-Procesamiento de imágenes| Pillow
-Autenticación TOTP| PyOTP
-Control de versiones| Git y GitHub
-
-Las versiones exactas de las dependencias se encuentran en "requirements.txt".
-
-Arquitectura
-
+```text
 Nexus-Studios-AI/
-├── apps/
-├── config/
-├── deploy/
-├── static/
-├── templates/
-├── tests/
-├── .env.example
-├── .gitignore
-├── CHANGELOG.md
-├── README.md
-├── SECURITY.md
-├── configurar_google.py
-├── instalar.cmd
-├── iniciar.cmd
-├── manage.py
-├── preparar.py
-└── requirements.txt
+├── apps/                  # 13 aplicaciones modulares de Django
+├── config/                # settings.py, production.py, urls.py, wsgi.py, asgi.py
+├── deploy/                # VPS.md, nginx/brotli.conf.example, nexus.service, preparar.sh
+├── static/                # Estilos, scripts, fuentes locales, avatares y recursos en cine/
+├── templates/             # Plantillas HTML (desk, chat, portal, billing, cinema, etc.)
+├── tests/                 # Suite de pruebas unitarias, integración y rendimiento
+├── configurar_google.py   # Configuración auxiliar de integración con Google
+├── preparar.py            # Script de preparación del proyecto
+├── iniciar.cmd            # Arranque rápido en Windows
+├── instalar.cmd           # Instalación rápida en Windows
+├── manage.py              # CLI de administración de Django
+├── requirements.txt       # Dependencias de Python
+├── .env.example           # Plantilla de variables de entorno (desarrollo)
+├── SECURITY.md            # Lineamientos de seguridad
+└── CHANGELOG.md           # Registro de cambios
+```
 
-Requisitos
+## Requisitos previos
 
-- Python 3.12.
-- PostgreSQL compatible con la configuración del proyecto.
-- Git.
-- Entorno virtual de Python.
-- Credenciales de los servicios externos que se deseen habilitar.
+* Python 3.x
+* Git
+* Entorno virtual (`.venv`)
 
-Instalación
+## Instalación y puesta en marcha
 
-Clonar el repositorio:
+1. **Clonar el repositorio:**
+   ```bash
+   git clone https://github.com/dylanQ12/Nexus-Studios-AI.git
+   cd Nexus-Studios-AI
+   ```
 
-git clone https://github.com/dylanQ12/Nexus-Studios-AI.git
-cd Nexus-Studios-AI
+2. **Crear y activar el entorno virtual e instalar dependencias:**
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   ```
+   *(En Windows también dispones de los scripts `instalar.cmd` e `iniciar.cmd` en la raíz).*
 
-Crear un entorno virtual:
+3. **Configurar variables de entorno:**
+   Copia `.env.example` como `.env` y completa tus credenciales locales (para servidor usa `deploy/production.env.example`).
 
-python -m venv .venv
+4. **Aplicar migraciones y levantar el servidor:**
+   ```powershell
+   python manage.py migrate
+   python manage.py runserver
+   ```
 
-Activar el entorno virtual en Windows:
+## Pruebas
 
-.venv\Scripts\activate
+Ejecuta la suite de pruebas de Django ubicada en `tests/`:
 
-Instalar las dependencias:
-
-python -m pip install -r requirements.txt
-
-Crear el archivo ".env" utilizando ".env.example" como referencia y configurar las credenciales de PostgreSQL.
-
-Aplicar las migraciones:
-
-python manage.py migrate
-
-Crear un administrador:
-
-python manage.py createsuperuser
-
-Iniciar el servidor de desarrollo:
-
-python manage.py runserver
-
-Acceder a:
-
-http://127.0.0.1:8000/
-
-Pruebas y mantenimiento
-
-Ejecutar las comprobaciones de Django:
-
-python manage.py check
-
-Comprobar migraciones pendientes:
-
-python manage.py makemigrations --check --dry-run
-
-Ejecutar las pruebas automatizadas:
-
+```powershell
 python manage.py test
+```
 
-Las auditorías de dependencias, seguridad, cobertura y rendimiento forman parte del proceso de estabilización.
+## Despliegue y buenas prácticas
 
-Despliegue en producción
+* Consulta `deploy/VPS.md`, `deploy/nexus.service`, `deploy/nginx.conf.example` y `deploy/brotli.conf.example` para el despliegue en servidor.
+* Verifica `.gitignore` y `SECURITY.md` antes de subir cambios para mantener `.venv/`, `.env` y credenciales fuera del repositorio.
+* Ten en cuenta el peso de los archivos multimedia en `static/cine/` (videos y recursos en alta definición) al clonar o respaldar el proyecto.
 
-Antes de realizar un despliegue público se debe verificar:
+## Autor
 
-- Configuración de HTTPS.
-- Variables de entorno y gestión segura de secretos.
-- Configuración de hosts permitidos.
-- Seguridad de sesiones y cookies.
-- Protección de archivos privados.
-- Copias de seguridad y restauración de PostgreSQL.
-- Límites de almacenamiento y solicitudes.
-- Configuración del servidor ASGI.
-- Monitorización y registro de errores.
-- Validación de la configuración de producción.
-
-El servidor de desarrollo de Django no debe utilizarse como servidor de producción.
-
-Estrategia de versionado
-
-El proyecto adopta el versionado semántico (SemVer).
-
-- "main": versiones consolidadas.
-- "develop": desarrollo, mantenimiento y pruebas.
-- "feature/*": funcionalidades independientes.
-- "fix/*": correcciones específicas.
-- "release/*": preparación de versiones.
-
-Hoja de ruta
-
-- [ ] Auditoría integral de arquitectura y código.
-- [ ] Auditoría de dependencias y secretos.
-- [ ] Consolidación de permisos y aislamiento de clientes.
-- [ ] Ampliación de pruebas automatizadas.
-- [ ] Optimización de consultas y rendimiento.
-- [ ] Implementación de integración continua.
-- [ ] Validación de copias de seguridad y restauración.
-- [ ] Pruebas de despliegue en producción.
-- [ ] Consolidación de la versión estable 1.0.1.
-
-Seguridad
-
-Consultar "SECURITY.md" (SECURITY.md) para obtener información sobre la política de seguridad y el procedimiento de comunicación de vulnerabilidades.
-
-No publicar claves API, contraseñas, archivos de configuración privados ni información confidencial.
-
-Historial de cambios
-
-Consultar "CHANGELOG.md" (CHANGELOG.md).
-
-Autor
-
-Dylan Quintanilla
-
-GitHub: https://github.com/dylanQ12
-
-Licencia
-
-Consultar las condiciones de licencia y distribución establecidas por el titular del proyecto.
-
----
-
-Nexus Studios AI — Gestión empresarial, creatividad audiovisual e inteligencia artificial.
+* **Dylan Arturo Quintanilla Mosquera** — [github.com/dylanQ12](https://github.com/dylanQ12)
