@@ -1,0 +1,12 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Nexus Studios{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<link rel="icon" href="{% static 'nexus.svg' %}">
+<link rel="stylesheet" href="{% static 'nexus.css' %}?v=41">
+<link rel="stylesheet" href="{% static 'nexus-admin.css' %}?v=41">
+{% endblock %}
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}"><span class="nx-mark" aria-hidden="true"></span>NEXUS <small>STUDIOS</small></a></div>
+{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
+{% endblock %}

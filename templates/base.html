@@ -1,0 +1,21 @@
+{% load static %}<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Mi cuenta{% endblock %} · Nexus Studios</title>
+<script src="{% static 'theme.js' %}?v=110"></script>
+<link rel="icon" href="{% static 'nexus.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'nexus.css' %}?v=111">
+<link rel="stylesheet"  href="{% static 'style.css' %}?v=41">
+</head><body>
+<main>
+<aside>
+{% if user.is_authenticated %}<div class="brand"><span class="nx-mark" aria-hidden="true"></span>NEXUS <small>STUDIOS</small></div>{% else %}<a class="brand" href="/"><span class="nx-mark" aria-hidden="true"></span>NEXUS <small>STUDIOS</small></a>{% endif %}
+<div class="caption">Del concepto<br><i>a la emoción.</i></div>
+</aside>
+<section>
+<header><label for="theme">Tema</label>
+<select id="theme"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></header>
+<article>{% block content %}{% endblock %}</article>
+<footer>Nexus Studios · El Oro, Ecuador</footer>
+</section>
+</main></body></html>

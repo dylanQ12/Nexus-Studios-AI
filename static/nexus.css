@@ -1,0 +1,99 @@
+/* Identidad compartida de Nexus Studios */
+:root {
+  --nx-wordmark:0.875rem;
+  --nx-studios:0.625rem;
+  --nx-tracking:0.125em;
+  --nx-brand:#223a89;
+  --nx-action:#223a89;
+  --nx-hover:#304fae;
+  --nx-link:#223a89;
+  --nx-sky:#aec7ff;
+  --nx-bg:#f8faff;
+  --nx-rail:#edf2fb;
+  --nx-card:#fff;
+  --nx-ink:#0c1834;
+  --nx-muted:#4f607d;
+  --nx-line:#d2dcef;
+  --nx-selection:#dce7ff;
+  --nx-halo:#305ccd15;
+  --nx-error:#ae2541;
+}
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --nx-action:#2e4ca6;
+  --nx-hover:#395bc1;
+  --nx-link:var(--nx-sky);
+  --nx-bg:#090e19;
+  --nx-rail:#0e1627;
+  --nx-card:#141f35;
+  --nx-ink:#f7faff;
+  --nx-muted:#afbed8;
+  --nx-line:#293955;
+  --nx-selection:#1c3265;
+  --nx-halo:#3359c434;
+  --nx-error:#ff9eb1;
+}
+.nx-mark {
+  display:inline-block;
+  flex:none;
+  height:32px;
+  width:31px;
+  background:var(--nx-brand) url(nexus.svg) center/100% 100% no-repeat;
+  border-radius:5px;
+  box-shadow:0 0 0 1px #fff4;
+}
+@media(prefers-reduced-motion:no-preference){
+  :where(a,button,select,input,textarea){transition:background-color .18s,border-color .18s,color .18s,box-shadow .18s}
+}
+@media(prefers-color-scheme:dark){
+:root[data-theme=auto] {
+  color-scheme:dark;
+  --nx-action:#2e4ca6;
+  --nx-hover:#395bc1;
+  --nx-link:var(--nx-sky);
+  --nx-bg:#090e19;
+  --nx-rail:#0e1627;
+  --nx-card:#141f35;
+  --nx-ink:#f7faff;
+  --nx-muted:#afbed8;
+  --nx-line:#293955;
+  --nx-selection:#1c3265;
+  --nx-halo:#3359c434;
+  --nx-error:#ff9eb1;
+}
+}
+
+:root{font-kerning:normal;scroll-padding-top:12px}
+:where(h1,h2,h3){text-wrap:balance}
+:where(button,input,textarea,select,a):focus-visible{outline:2px solid var(--nx-link);outline-offset:4px}
+:where(button,a,select,summary){touch-action:manipulation}
+::selection{color:white;background:#304fae}
+@media(prefers-reduced-motion:reduce){html:root{scroll-behavior:auto!important}*,*::before,*::after{transition-duration:0s!important;animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important}}
+/* Tipografía local */
+@font-face{font-family:"Inter";src:url("fonts/inter-latin-wght-normal.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:"Inter";src:url("fonts/inter-latin-wght-italic.woff2") format("woff2");font-style:italic;font-weight:100 900;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");font-style:normal;font-weight:200 800;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("fonts/plus-jakarta-sans-latin-wght-italic.woff2") format("woff2");font-style:italic;font-weight:200 800;font-display:swap}
+:root{--nx-text:"Inter",system-ui,sans-serif;--nx-display:"Plus Jakarta Sans","Inter",sans-serif;--font-family-primary:var(--nx-text)}
+html body,html body :is(button,select,textarea,input),html body :is(.brand,.brand small,.logo,.logo small),html body #site-name :is(a,small){font-family:var(--nx-text)}
+html body{font-optical-sizing:auto;letter-spacing:-.012em}
+html body :is(h1,h2,.caption,.name),html body .shot strong{font-family:var(--nx-display);font-weight:600;line-height:1.19;letter-spacing:-.039em}
+html body h2{letter-spacing:-.032em}
+html body :is(h1,h2,.name,.caption) :is(i,em){font-style:normal;font-weight:500}
+html body .hero h1,html body .caption{font-weight:550;font-size:clamp(55px,7.45vw,142px);line-height:1.1;letter-spacing:-.058em}
+html body .hero h1 b{font-weight:inherit}
+html body .hero h1 em,html body .caption em,html body .block h2 em{font-weight:400;font-style:italic}
+html body .hero h1>span{padding-bottom:.18em;margin-bottom:-.18em}
+html body .block h2{font-size:clamp(38px,5.6vw,100px);line-height:1.13;letter-spacing:-.05em}
+html body #rail+main h1{font-size:clamp(29px,3vw,43px)}
+html body #rail+main h2{font-size:clamp(21px,1.7vw,27px)}
+html body #rail+main .agenda h2{font-size:clamp(24px,2.1vw,31px)}
+html body .name{font-size:22px}
+html body #intro h1{font-size:clamp(29px,3.4vw,48px)}
+html body .answer :is(h1,h2,h3){font:600 1.15em/1.4 var(--nx-text);letter-spacing:-.02em}
+html body .client-heading,html body .wrap>h1,html body .banner h1{font-size:clamp(32px,3.6vw,58px)}
+html body .wrap h2{font-size:clamp(22px,2vw,32px)}
+html body .metrics b{font-variant-numeric:tabular-nums;font-weight:620}
+@media(max-width:850px){html body .hero h1{font-size:12vw}html body .caption{font-size:10vw}}
+@media(max-width:520px){html body .name{font-size:17px}html body .block h2{font-size:9.5vw}html body #rail+main h1{font-size:28px}}
+html body .hero h1{word-spacing:.09em;letter-spacing:-.049em}html body .hero h1 em{padding-inline-start:.03em}

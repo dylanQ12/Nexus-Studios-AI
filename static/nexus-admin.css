@@ -1,0 +1,15 @@
+html:root[data-theme],html:root:not([data-theme]){
+ --primary:var(--nx-action);--secondary:var(--nx-brand);--accent:white;
+ --header-bg:#0c1834;--header-color:white;--header-branding-color:white;
+ --breadcrumbs-bg:var(--nx-brand);--breadcrumbs-fg:#e6eeff;
+ --body-bg:var(--nx-bg);--body-fg:var(--nx-ink);--body-quiet-color:var(--nx-muted);
+ --body-loud-color:var(--nx-ink);--darkened-bg:var(--nx-rail);
+ --hairline-color:var(--nx-line);--border-color:var(--nx-line);
+ --selected-bg:var(--nx-selection);--selected-row:var(--nx-selection);
+ --link-fg:var(--nx-link);--link-hover-color:var(--nx-ink);--link-selected-fg:var(--nx-link);
+ --button-bg:var(--nx-action);--default-button-bg:var(--nx-brand);
+ --button-hover-bg:var(--nx-hover);--default-button-hover-bg:var(--nx-hover);
+}
+#site-name a{display:flex;align-items:center;gap:9px;font:bold var(--nx-wordmark) system-ui;letter-spacing:var(--nx-tracking)}
+#site-name small{font:500 var(--nx-studios) system-ui;letter-spacing:.16em}
+.module h2,.module caption,.inline-group h2{background:var(--nx-action);color:white}

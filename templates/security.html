@@ -1,0 +1,49 @@
+{% load static %}<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seguridad · Nexus Studios</title><script src="{% static 'theme.js' %}?v=110"></script>
+<link rel="icon" href="{% static 'nexus.svg' %}">
+<link rel="stylesheet" href="{% static 'nexus.css' %}?v=111"><link rel="stylesheet" href="{% static 'style.css' %}">
+<link rel="stylesheet" href="{% static 'portal.css' %}?v=110"><link rel="stylesheet" href="{% static 'security.css' %}"></head>
+<body><nav><div class="logo"><span class="nx-mark"></span>NEXUS <small>STUDIOS</small></div>
+{% if not challenge %}<a href="/mi-cuenta/">Mi espacio</a>{% endif %}
+<select id="theme" aria-label="Tema"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select>
+<form action="/salir/" method="post">{% csrf_token %}<button>Salir</button></form></nav>
+<div class="safe">
+<small>CUENTA　 /　 {{ user.username }}</small>
+{% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+{% if challenge %}
+<h1>Verifica tu acceso</h1>
+<form method="post" class="box">{% csrf_token %}
+<label for="code">Código de tu app de autenticación o de recuperación</label>
+<input id="code" name="code" maxlength="32" required autocomplete="one-time-code" autofocus>
+<button class="primary">Verificar</button></form>
+{% elif codes %}
+<h1>Guarda tus códigos</h1><div class="box"><p>La verificación en dos pasos está activa. Cada código sustituye al del teléfono una sola vez. Guárdalos en un gestor de contraseñas antes de salir de esta página.</p>
+<div class="codes">{% for c in codes %}<code>{{ c }}</code>{% endfor %}</div>
+<a href="/seguridad/">Ya los guardé →</a></div>
+{% else %}
+<h1>Seguridad y <em>sesiones.</em></h1>
+<div class="box"><h2>Verificación en dos pasos</h2>
+{% if qr %}
+<p>Escanea el QR con tu aplicación de autenticación. Esta configuración vence en diez minutos. No compartas la imagen ni la clave.</p>
+<img class="qr" src="data:image/png;base64,{{ qr }}" alt="Código de configuración">
+<details><summary>Introducir clave manualmente</summary><code>{{ key }}</code></details>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="enable">
+<label for="code">Código de seis dígitos</label><input id="code" name="code" required inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code">
+<button class="primary">Activar y cerrar las demás sesiones</button></form>
+{% else %}
+{% if factor %}<p>Activa · Quedan {{ factor.recovery|length }} códigos de recuperación.</p><details><summary>Desactivar verificación</summary>
+{% else %}<p>Opcional. Al iniciar sesión también tendrás que introducir un código de tu teléfono.</p><details><summary>Configurar con una app de autenticación</summary>{% endif %}
+<form method="post">{% csrf_token %}
+<label for="password">Contraseña actual</label><input id="password" name="password" type="password" required autocomplete="current-password">
+{% if factor %}<label for="code">Código nuevo o de recuperación</label><input id="code" name="code" required autocomplete="one-time-code">
+<button class="primary" name="action" value="disable">Desactivar verificación</button>
+{% else %}<button class="primary" name="action" value="begin">Generar QR privado</button>{% endif %}</form></details>
+{% endif %}</div>
+<div class="box"><h2>Sesiones activas</h2>
+{% for device in devices %}<div class="device"><div>{{ device.label }}<small>{{ device.seen|date:"d M Y · H:i" }}</small></div>
+{% if device.pk|stringformat:"s" == current %}<b>Esta sesión</b>{% else %}<form action="{% url 'revoke' device.pk %}" method="post">{% csrf_token %}<button>Cerrar sesión</button></form>{% endif %}</div>{% endfor %}
+<a href="/clave/">Cambiar contraseña →</a></div>
+<div class="box"><h2>Actividad reciente</h2>
+{% for e in events %}<div class="device">{{ e.event }}<small>{{ e.created|date:"d M · H:i" }}</small></div>{% endfor %}</div>
+{% endif %}</div></body></html>

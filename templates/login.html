@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Iniciar sesión{% endblock %}
+{% block content %}
+<h1>Iniciar sesión</h1>
+<p>Accede a tu espacio en Nexus Studios.</p>
+<form method="post">{% csrf_token %}
+{% if form.errors %}<p class="error" role="alert">Revisa tu usuario y contraseña e inténtalo de nuevo.</p>{% endif %}
+<label for="id_username">Usuario</label>
+<input id="id_username" name="username" value="{{ form.username.value|default:'' }}" placeholder="Tu nombre de usuario" autocomplete="username" maxlength="150" required>
+<label for="id_password">Contraseña</label>
+<div class="pass"><input id="id_password" name="password" type="password" placeholder="Tu contraseña" autocomplete="current-password" required>
+<button type="button" id="reveal" aria-controls="id_password">Mostrar</button></div>
+<input type="hidden" name="next" value="{{ next }}">
+<button class="primary">Entrar <span aria-hidden="true">→</span></button>
+</form>
+{% endblock %}

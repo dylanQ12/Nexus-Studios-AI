@@ -1,0 +1,79 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{% if brand.poster or not brand.reel %}<link rel="preload" as="image" fetchpriority="high" href="{% if brand.poster %}{{ brand.still }}{% else %}{% static 'cine/poster.jpg' %}{% endif %}">{% endif %}
+<title>Nexus Studios — Fotografía y cine en El Oro</title>
+<meta name="description" content="Bodas, eventos, retratos y producción audiovisual en Santa Rosa y toda la provincia de El Oro, Ecuador.">
+<link rel="icon" href="{% static 'nexus.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'nexus.css' %}?v=111">
+<link rel="stylesheet"  href="{% static 'cine/site.css' %}?v=112">
+<script defer src="{% static 'cine/site.js' %}?v=110"></script>
+</head>
+<body>
+<header>
+<a class="brand" href="#inicio">{% if brand.logo %}<img src="{{ brand.mark }}" alt="Nexus Studios">{% else %}<span class="nx-mark" aria-hidden="true"></span>NEXUS <small>STUDIOS</small>{% endif %}</a>
+<nav id="links"><a href="/ia/">Nexus AI</a>{% if gallery %}<a href="#obra">Portafolio</a>{% endif %}<a href="#servicios">Servicios</a><a href="#estudio">Estudio</a><a href="#contacto">Contacto</a></nav>
+<a class="pill" href="{% if user.is_authenticated %}{% url 'account' %}{% else %}{% url 'login' %}{% endif %}">{% if user.is_authenticated %}Mi espacio{% else %}Acceso clientes{% endif %} <span><i class="arrow" aria-hidden="true"></i></span></a>
+<button id="menu" aria-controls="links" aria-expanded="false">Menú</button>
+</header>
+<main>
+<section class="hero" id="inicio">
+<video id="film" muted playsinline loop preload="none" aria-hidden="true" poster="{% if brand.poster %}{{ brand.still }}{% elif not brand.reel %}{% static 'cine/poster.jpg' %}{% endif %}">
+{% if brand.reel %}<source src="{{ brand.film }}" type="video/mp4">{% else %}
+<source media="(max-width:760px)" src="{% static 'cine/reel.webm' %}" type="video/webm">
+<source src="{% static 'cine/portada.mp4' %}" data-full="{% static 'cine/reel.mp4' %}" type="video/mp4">
+<source src="{% static 'cine/reel.webm' %}" type="video/webm">
+{% endif %}</video>
+<div class="copy">
+<p class="eyebrow">Fotografía y cine &nbsp; / &nbsp; El Oro, Ecuador</p>
+<h1><span><b>Del concepto</b></span><span><b>a la <em>emoción.</em></b></span></h1>
+<div class="actions"><button id="play"><i aria-hidden="true"></i> Ver reel{% if not brand.reel %} de muestra{% endif %}</button><a href="#contacto">Cotizar proyecto <i class="arrow" aria-hidden="true"></i></a></div>
+</div>
+<div class="transport"><button id="pause">Reproducir</button><span id="clock" aria-hidden="true">00:00</span><div class="track"><div></div></div><a href="{% if gallery %}#obra{% else %}#servicios{% endif %}">Explorar ↓</a></div>
+</section>
+{% if gallery %}
+<section class="block" id="obra">
+<div class="heading"><div><p class="eyebrow"><span class="chapter"></span> Portafolio{% if sample %} de muestra{% endif %}</p><h2>Historias en <em>imágenes.</em></h2></div>
+{% if categories|length > 1 %}<div class="filters" role="group" aria-label="Filtrar por categoría">
+<button aria-pressed="true" data-filter="">Todo</button>
+{% for c in categories %}<button aria-pressed="false" data-filter="{{ c }}">{{ c }}</button>{% endfor %}
+</div>{% endif %}</div>
+<div class="grid">{% for work in gallery %}
+<button class="shot" data-title="{{ work.title }}" data-category="{{ work.category }}" data-video="{{ work.video }}" aria-haspopup="dialog">
+<img src="{{ work.photo }}" alt="{{ work.alt }}" loading="lazy" decoding="async">
+{% if work.video %}<video muted playsinline loop preload="none" aria-hidden="true"></video><i class="triangle" aria-hidden="true"></i>{% endif %}
+<strong>{{ work.title }}</strong><span><i class="arrow" aria-hidden="true"></i></span></button>
+{% endfor %}</div>
+</section>
+{% endif %}
+<section id="servicios" class="block split">
+<div><p class="eyebrow"><span class="chapter"></span> Servicios</p><h2>Tu <em>proyecto.</em></h2></div>
+<div>{% for s in services %}
+<details><summary>{{ s.name }}</summary><p>{{ s.summary }}</p>
+{% for plan in s.packages.all %}<h3>{{ plan.name }} {% if plan.price != None %}· USD {{ plan.price|floatformat:2 }}{% endif %}</h3><p>{{ plan.details|linebreaksbr }}</p>{% endfor %}
+<a class="choose" data-service="{{ s.pk }}" href="#contacto">Solicitar cotización <i class="arrow" aria-hidden="true"></i></a></details>
+{% empty %}<p>Catálogo en actualización.</p>{% endfor %}</div>
+</section>
+<section class="block split" id="estudio"><img loading="lazy" decoding="async" src="{% static 'cine/151603.webp' %}" alt="Cámara y lentes de fotografía">
+<div><p class="eyebrow"><span class="chapter"></span> El estudio</p><h2>Nexus <em>Studios.</em></h2>
+<p>Soy Mario Quintanilla, fotógrafo y director de Nexus Studios. Desde Santa Rosa, en El Oro, llevo más de ocho años contando historias con imágenes.</p>
+<p>En una boda me interesa tanto lo que dicen los novios como el gesto de quien los escucha. Por eso, antes de elegir un plano, quiero saber qué te gustaría recordar.</p></div>
+</section>
+<section class="block split"><h2>Preguntas <em>frecuentes.</em></h2><div>
+<details><summary>¿Dónde trabajan?</summary><p>Tenemos sede en Santa Rosa y cubrimos toda la provincia de El Oro, Ecuador.</p></details>
+<details><summary>¿Cómo recibo mis fotos?</summary><p>Compartimos una galería digital privada. En tu propuesta detallamos las descargas, impresiones y demás entregables.</p></details>
+<details><summary>¿Cómo consulto disponibilidad?</summary><p>Indícanos la fecha y el lugar en el formulario. La solicitud de cotización no reserva la fecha.</p></details>
+</div></section>
+<section id="contacto" class="block split">
+<div><p class="eyebrow"><span class="chapter"></span> Contacto</p><h2>Hablemos de<br><em>tu idea.</em></h2>
+{% if wa %}<a class="pill" href="https://wa.me/{{ wa }}" rel="noopener" target="_blank">WhatsApp <i class="arrow" aria-hidden="true"></i></a>{% endif %}</div>
+<div>{% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+{% if services %}<form method="post" action="{% url 'quote' %}#contacto">{% csrf_token %}
+{{ form.as_div }}<p>Usaremos estos datos para responder a tu consulta.</p><button class="send">Enviar solicitud <i class="arrow" aria-hidden="true"></i></button></form>{% endif %}</div>
+</section>
+</main>
+<footer><a href="#inicio">Nexus Studios ↑</a><span>Santa Rosa · Ecuador</span></footer>
+<div id="pointer" aria-hidden="true"></div>
+<dialog aria-label="Visor multimedia" data-sample="{{ sample|yesno:'1,0' }}"><button id="close" aria-label="Cerrar visor">×</button><video controls playsinline hidden></video><img hidden alt=""><div class="controls"><button id="prev" aria-label="Anterior">←</button><p aria-live="polite"></p><button id="next" aria-label="Siguiente">→</button></div></dialog>
+</body></html>

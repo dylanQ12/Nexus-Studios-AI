@@ -1,0 +1,16 @@
+.sync{max-width:1080px}
+.sync .heading{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.sync h2{margin:0;font-size:clamp(24px,3vw,30px)}
+.sync .heading span{font-size:13px;background:var(--nx-selection);padding:7px 14px;border-radius:24px}
+.sync p,.sync small{color:var(--sub);font-size:14px}
+.sync .linkbox{border:1px solid var(--line);background:linear-gradient(110deg,var(--field),var(--nx-halo));padding:clamp(18px,3vw,34px);border-radius:20px;margin-bottom:38px}
+.sync .projectrow{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:20px;border-top:1px solid var(--line);padding:25px 0}
+.sync .projectrow>*{min-width:0}
+.sync small{display:block;margin:3px 0}
+.sync button{padding:10px 14px;font-size:14px;margin-top:12px}
+.sync button.cta{background:var(--nx-action);color:white}
+.sync summary{color:var(--link);cursor:pointer}
+.sync input{width:18px;height:18px;vertical-align:middle;margin-right:10px}
+.sync [role=status]{border-left:3px solid var(--link);padding:10px}
+.sync label{font-weight:450}
+@media(max-width:760px){.sync .projectrow{grid-template-columns:1fr 1fr;gap:14px}.projectrow>div:first-child,.projectrow>div:nth-child(4){grid-column:1/-1}.sync button{padding:10px;font-size:13px}}

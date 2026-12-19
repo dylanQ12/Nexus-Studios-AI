@@ -1,0 +1,40 @@
+:root{--bg:var(--nx-bg);--ink:var(--nx-ink);--sub:var(--nx-muted);--line:var(--nx-line);--field:var(--nx-card);--link:var(--nx-link);--error:var(--nx-error);--blue:var(--nx-action);}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+main{display:grid;grid-template-columns:52% 48%;min-height:100vh;min-height:100dvh}
+aside,section{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+aside{background:linear-gradient(180deg,#08132377,transparent 40%,#050e1bce),url(lago.jpg) center/cover;color:white;padding:clamp(32px,5vw,96px)}
+.brand{display:flex;align-items:center;gap:9px;letter-spacing:var(--nx-tracking);font-size:var(--nx-wordmark);font-weight:700;color:white}
+.brand small{font-size:var(--nx-studios);font-weight:500}
+.caption{font:clamp(46px,5.7vw,115px)/1 Georgia,serif;letter-spacing:-.055em}
+section{padding:32px 8%;gap:40px}
+header,.profile,.line{display:flex;align-items:center;gap:12px}
+header{justify-content:flex-end;color:var(--sub);font-size:13px}
+article{margin:auto;width:min(100%,390px);overflow-wrap:anywhere}
+h1{font-size:clamp(31px,3vw,46px);letter-spacing:-.05em;line-height:1.13;margin:0 0 12px}
+p{color:var(--sub);margin:0 0 32px}
+form label{display:block;font-size:14px;font-weight:600;margin:21px 0 8px}
+input,button,select{color:inherit;font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--field);padding:13px 15px}
+input,.primary{width:100%}
+select{padding:8px;cursor:pointer}
+button{cursor:pointer;transition:filter .2s}
+button:hover{filter:brightness(1.12)}
+.pass{position:relative}
+.pass input{padding-right:95px}
+#reveal{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--link);font-size:13px}
+.primary{background:var(--blue);color:white;border:none;margin:28px 0 16px;font-weight:600}
+.primary span{margin-left:6px}
+:focus-visible{outline:3px solid #659aff;outline-offset:3px}
+footer,.helptext,.errorlist,.profile{font-size:13px;color:var(--sub)}
+footer{text-align:center}
+.error,.errorlist{color:var(--error)}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+.line{justify-content:space-between;padding:15px 0;border-top:1px solid var(--line)}
+.profile{margin-bottom:20px}
+.profile img{border-radius:50%}
+@media(max-width:760px){main{display:flex;flex-direction:column}aside{padding:24px;min-height:22vh;background-position:center 55%}.caption{display:none}section{flex:1;padding:20px 7%;gap:25px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+.brand .nx-mark{height:32px;width:31px}
+.primary:hover{background:var(--nx-hover);filter:none}
+:focus-visible{outline-color:var(--nx-link)}

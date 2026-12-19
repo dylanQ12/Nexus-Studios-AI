@@ -1,0 +1,62 @@
+{% load static %}<!doctype html><html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analítica · Nexus Studios</title>
+<script src="{% static 'theme.js' %}?v=110"></script>
+<link rel="icon" href="{% static 'nexus.svg' %}">
+<link rel="stylesheet" href="{% static 'nexus.css' %}?v=111">
+<link rel="stylesheet" href="{% static 'style.css' %}?v=41">
+<link rel="stylesheet" href="{% static 'portal.css' %}?v=110">
+<link rel="stylesheet" href="{% static 'billing.css' %}">
+<link rel="stylesheet" href="/static/analytics.css"></head><body>
+<nav><div class="logo"><span class="nx-mark" aria-hidden="true"></span>NEXUS <small>STUDIOS</small></div>
+{% if user.manager %}<a href="/finanzas/">Finanzas</a>{% endif %}<a href="/mi-cuenta/">Mi espacio</a><a href="/ia/">Nexus AI</a>
+<select id="theme" aria-label="Tema"><option value="auto">Automático</option><option value="dark">Oscuro</option><option value="light">Claro</option></select></nav>
+<div class="wrap money insights">
+<p class="kicker">{{ start|date:"d M Y" }} — {{ today|date:"d M Y" }} · USD</p>
+<h1>Analítica <em>del estudio.</em></h1>
+<div class="filters">
+<div><a href="?dias={{ days }}" {% if not ai %}aria-current="page"{% endif %}>Finanzas</a><a href="?vista=ia&dias={{ days }}" {% if ai %}aria-current="page"{% endif %}>Consumo de IA</a></div>
+<div>{% for n in periods %}<a href="?dias={{ n }}{% if ai %}&vista=ia&grupo={{ key }}{% endif %}" {% if n == days %}aria-current="true"{% endif %}>{{ n }} días</a>{% endfor %}</div></div>
+{% if not ai %}
+<div class="summary">
+<div>Ingresos<strong>$ {{ income|floatformat:2 }}</strong></div>
+<div>Gastos<strong>$ {{ expenses|floatformat:2 }}</strong></div>
+<div>Flujo neto<strong>$ {{ net|floatformat:2 }}</strong></div>
+<div class="focus">Saldo pendiente actual<strong>$ {{ due|floatformat:2 }}</strong></div>
+</div>
+<div class="box">
+<div class="legend"><h2>Flujo de caja</h2><span>Ingresos</span><span>Gastos</span></div>
+{% if income or expenses %}
+<div class="plot">
+{% for r in bars %}
+<button type="button" aria-label="{{ r.label }}, ingresos {{ r.inc }}, gastos {{ r.out }}">
+<svg viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><g transform="translate(0,100) scale(1,-1)">
+<rect x="3" width="15" height="{{ r.incpct }}" rx="2"/><rect x="22" width="15" height="{{ r.outpct }}" rx="2"/></g></svg>
+<small>{{ r.label|slice:":5" }}</small>
+<span>{{ r.label }}<br>Ingresos $ {{ r.inc|floatformat:2 }}<br>Gastos $ {{ r.out|floatformat:2 }}</span></button>
+{% endfor %}
+</div>
+<details><summary>Ver importes por intervalo</summary>
+{% for r in bars %}<div class="nums"><span>{{ r.label }}</span><span>Ingresos $ {{ r.inc|floatformat:2 }}</span><span>Gastos $ {{ r.out|floatformat:2 }}</span></div>{% endfor %}</details>
+{% else %}<p>Sin ingresos ni gastos en este período. <a href="/finanzas/">Abrir finanzas →</a></p>{% endif %}
+</div>
+<div class="pair">{% for title,rows in rankings %}<div class="box"><h2>{{ title }}</h2><small>Hasta cinco por pagos recibidos</small>
+{% for label,total,pct in rows %}<div class="rank"><span>{{ label }}</span><b>$ {{ total|floatformat:2 }}</b></div><progress value="{{ pct }}" max="100"></progress>{% empty %}<p>Aún no hay pagos de ventas en este período.</p>{% endfor %}</div>{% endfor %}</div>
+<p>El saldo incluye todas las ventas pendientes. Los créditos internos reducen el saldo y quedan fuera del flujo de caja.</p>
+{% else %}
+<div class="summary">
+<div>Solicitudes<strong>{{ stats.calls }}</strong></div><div>Tokens de entrada<strong>{{ stats.incoming }}</strong></div><div>Tokens de salida<strong>{{ stats.outgoing }}</strong></div>
+<div class="focus">Costo conocido<strong>{% if stats.total_cost != None %}$ {{ stats.total_cost|floatformat:7 }}{% else %}—{% endif %}</strong></div>
+</div>
+<div class="box">
+<div class="filters"><h2>Uso por {{ key }}</h2><div>{% for k in keys %}<a href="?vista=ia&dias={{ days }}&grupo={{ k }}" {% if key == k %}aria-current="true"{% endif %}>{{ k|capfirst }}</a>{% endfor %}</div></div>
+{% if stats.calls %}
+<p>Latencia media {{ stats.latency|floatformat:0 }} ms · {{ stats.errors }} errores · {{ stats.stops }} interrupciones</p>
+<p>{{ stats.approx }} registros con estimaciones · {{ stats.unknown }} solicitudes remotas sin costo informado</p>
+<div class="scrolltable" tabindex="0"><table><thead><tr><th>{{ key|capfirst }}</th><th>Solicitudes</th><th>Entrada</th><th>Salida</th><th>Costo USD</th><th>Media ms</th><th>Errores</th><th>Interrupciones</th></tr></thead>
+<tbody>{% for g in groups %}<tr><td>{{ g.label }}</td><td>{{ g.calls }}</td><td>{{ g.incoming }}</td><td>{{ g.outgoing }}</td><td>{% if g.total_cost != None %}{{ g.total_cost|floatformat:7 }}{% else %}—{% endif %}{% if g.unknown %} *{% endif %}</td><td>{{ g.latency|floatformat:0 }}</td><td>{{ g.errors }}</td><td>{{ g.stops }}</td></tr>{% endfor %}</tbody></table></div>
+<small>* Hay costos pendientes de informar. El guion indica que no hay importe registrado.</small>
+{% else %}<p>Sin actividad de modelos en este período. Las consultas directas al catálogo no consumen tokens.</p>{% endif %}
+</div>
+{% endif %}
+</div></body></html>

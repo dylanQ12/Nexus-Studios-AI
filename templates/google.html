@@ -1,0 +1,50 @@
+{% load static %}<!doctype html><html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conexiones · Nexus Studios</title>
+<script src="{% static 'theme.js' %}?v=110"></script>
+<link rel="icon" href="{% static 'nexus.svg' %}">
+<link rel="stylesheet" href="{% static 'nexus.css' %}?v=111">
+<link rel="stylesheet" href="{% static 'style.css' %}?v=41">
+<link rel="stylesheet" href="{% static 'portal.css' %}?v=110">
+<link rel="stylesheet" href="{% static 'billing.css' %}">
+<link rel="stylesheet" href="/static/google.css"></head><body>
+<nav><div class="logo"><span class="nx-mark" aria-hidden="true"></span>NEXUS <small>STUDIOS</small></div>
+{% if user.is_superuser %}<a href="/panel/galerias/">Galerías</a>{% endif %}<a href="/mi-cuenta/">Mi espacio</a><a href="/ia/">Nexus AI</a>
+<select id="theme" aria-label="Tema"><option value="auto">Automático</option><option value="dark">Oscuro</option><option value="light">Claro</option></select></nav>
+<div class="wrap money sync">
+<p class="kicker">NEXUS STUDIOS　 /　 CONEXIONES</p>
+<h1>Proyectos <em>en Google.</em></h1>
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+<div class="linkbox">
+<div class="heading"><h2>Cuenta de Google</h2><span>{% if conn %}Conectada{% elif configured %}Sin conectar{% else %}Sin configurar{% endif %}</span></div>
+{% if conn %}
+<p>{% if conn.agenda %}Calendar · Las fechas se guardan como eventos privados de día completo. {% endif %}{% if conn.drive and user.manager %}Drive · Se crean carpetas vacías sin compartirlas.{% endif %}</p>
+<details><summary>Desconectar cuenta</summary>
+<p>Se revocará el permiso de Nexus y se borrarán los vínculos locales. Los elementos ya enviados permanecerán en Google. Volver a conectar puede crear copias.</p>
+<form method="post" action="desconectar/">{% csrf_token %}<button>Confirmar desconexión</button></form>
+<a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">Revisar permisos en Google ↗</a></details>
+{% elif configured %}
+<form method="post" action="conectar/">{% csrf_token %}
+<label><input type="checkbox" name="agenda" checked> Calendar · Crear un calendario de Nexus para mis eventos y entregas</label>
+{% if user.manager %}<label><input type="checkbox" name="drive"> Drive · Crear carpetas por proyecto</label>{% endif %}
+<button class="cta">Conectar con Google ↗</button></form>
+{% else %}
+<p>Las fechas de tus proyectos están disponibles aquí. La conexión con Google todavía está desactivada.</p>
+{% if user.is_superuser %}<details><summary>Configurar en Windows</summary>
+<p>Activa las API de Calendar y Drive. Crea un cliente OAuth de tipo aplicación web y registra esta dirección de retorno.</p>
+<code>{{ callback }}</code><p>Ejecuta <code>python configurar_google.py</code> desde el proyecto, selecciona el JSON en tu equipo y reinicia Django.</p></details>{% endif %}
+{% endif %}
+</div>
+<div class="heading"><h2>Eventos y entregas</h2><span>{{ rows|length }} proyecto{{ rows|length|pluralize:"s" }}</span></div>
+<p>Solo se envían el título y la fecha que elijas. Si cambias una fecha en Nexus, vuelve a enviarla para actualizar Google. Las eliminaciones se gestionan por separado.</p>
+{% for g in rows %}
+<div class="projectrow">
+<div><strong>{{ g.title }}</strong><small>{{ g.get_stage_display }}</small></div>
+<div><small>Evento</small>{{ g.date|date:"d M Y"|default:"Sin fecha" }}
+{% if conn.agenda and g.date %}<form method="post" action="proyecto/{{ g.pk }}/event/">{% csrf_token %}<button>{% if g.google.event %}Actualizar{% else %}+ Añadir{% endif %} evento</button></form>{% endif %}</div>
+<div><small>Entrega prevista</small>{{ g.due|date:"d M Y"|default:"Sin fecha" }}
+{% if conn.agenda and g.due %}<form method="post" action="proyecto/{{ g.pk }}/delivery/">{% csrf_token %}<button>{% if g.google.delivery %}Actualizar{% else %}+ Añadir{% endif %} entrega</button></form>{% endif %}</div>
+{% if conn.drive and user.manager %}<div>{% if g.google.ready %}<a href="https://drive.google.com/drive/folders/{{ g.google.folder }}" target="_blank" rel="noopener noreferrer">Abrir en Drive ↗</a>{% else %}<form method="post" action="proyecto/{{ g.pk }}/folder/">{% csrf_token %}<button>Crear carpeta en Drive</button></form>{% endif %}</div>{% endif %}
+</div>
+{% empty %}<p>Todavía no hay proyectos disponibles.</p>{% endfor %}
+</div></body></html>

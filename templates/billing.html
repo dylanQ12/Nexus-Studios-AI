@@ -1,0 +1,57 @@
+{% load static %}<!doctype html><html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finanzas · Nexus Studios</title>
+<script src="{% static 'theme.js' %}?v=110"></script>
+<link rel="icon" href="{% static 'nexus.svg' %}">
+<link rel="stylesheet" href="{% static 'nexus.css' %}?v=111">
+<link rel="stylesheet" href="{% static 'style.css' %}?v=41">
+<link rel="stylesheet" href="{% static 'portal.css' %}?v=110">
+<link rel="stylesheet" href="{% static 'billing.css' %}">
+</head><body>
+<nav><div class="logo"><span class="nx-mark" aria-hidden="true"></span>NEXUS <small>STUDIOS</small></div>
+{% if user.manager %}<a href="/panel/analitica/">Analítica</a>{% endif %}<a href="/mi-cuenta/">Mi espacio</a><a href="/ia/">Nexus AI</a>
+<select id="theme" aria-label="Tema"><option value="auto">Automático</option><option value="dark">Oscuro</option><option value="light">Claro</option></select></nav>
+<div class="wrap money">
+{% if doc or form %}
+<a href="/finanzas/">← Volver a finanzas</a>
+<h1>{% if title %}{{ title }}{% else %}{{ doc.service }}{% endif %}</h1>
+{% if doc %}
+<div class="band"><b>{{ doc.code }} · {{ doc.status }}</b><span>{{ doc.name }} · {{ doc.client.username }}</span><a href="/finanzas/documento/{{ doc.pk }}/pdf/">Descargar PDF ↓</a></div>
+<div class="summary">
+<div>Precio<strong>$ {{ doc.price }}</strong></div><div>Descuento<strong>$ {{ doc.discount }}</strong></div>
+<div>Impuesto · {{ doc.rate }} %<strong>$ {{ doc.tax }}</strong></div><div>Total USD<strong>$ {{ doc.total }}</strong></div>
+{% if doc.state == 'sale' %}<div>Pagos<strong>$ {{ doc.paid }}</strong></div><div>Créditos internos<strong>$ {{ doc.credit }}</strong></div><div>Saldo<strong>$ {{ doc.balance }}</strong></div>{% endif %}
+</div>
+<p>{{ doc.service }} · Proforma válida hasta el {{ doc.valid|date:"d/m/Y" }}</p>{{ doc.details|linebreaksbr }}
+{% if user.manager and not form %}<div class="band">
+{% if doc.state == 'open' %}
+{% if doc.status != "Vencida" %}<a class="cta" href="sale/">Confirmar venta interna</a>{% endif %}<a href="void/">Anular proforma</a>
+{% elif doc.balance %}<a class="cta" href="pay/">+ Registrar pago</a><a href="credit/">Aplicar crédito interno</a>{% endif %}
+</div>{% endif %}
+{% for m in doc.entries.all %}<div class="item"><span>{{ m.created|date:"d/m/Y" }}</span><b>{{ m.get_kind_display }}</b><span>{{ m.note }}</span><strong>$ {{ m.amount }}</strong></div>{% endfor %}
+{% endif %}
+{% if form %}
+<form method="post" class="entry">{% csrf_token %}{{ form.token }}{{ form.token.errors }}{{ form.non_field_errors }}
+{% if action == 'nueva' %}<p>Al guardar, el cliente podrá consultar la proforma. Indica el porcentaje aplicable, incluso si es cero.</p>
+{% elif action == 'pay' or action == 'credit' %}<p>El cliente verá la referencia. El importe se descontará del saldo. Solo un pago registra entrada de dinero.</p>
+{% elif action == 'sale' %}<p>El total pasará a cuentas por cobrar. Esta operación no emite una factura electrónica.</p>
+{% elif action == 'void' %}<p>La proforma quedará anulada y seguirá en el historial.</p>
+{% else %}<p>Uso interno. Registra aquí únicamente movimientos que no estén vinculados a una venta.</p>{% endif %}
+{% for field in form.visible_fields %}{% if field.name != 'confirm' %}{{ field.label_tag }}{{ field }}{{ field.errors }}{% endif %}{% endfor %}
+<label class="check">{{ form.confirm }} {{ form.confirm.label }}</label>{{ form.confirm.errors }}
+<button class="primary">{{ title }}</button></form>
+{% endif %}
+{% else %}
+<p class="kicker">NEXUS STUDIOS　 /　 USD　 /　 ACUMULADO</p>
+<h1>{% if user.manager %}Finanzas <em>del estudio.</em>{% else %}Proformas <em>y pagos.</em>{% endif %}</h1>
+<div class="summary">{% if user.manager %}<div>Ingresos<strong>$ {{ income }}</strong></div><div>Gastos<strong>$ {{ expenses }}</strong></div><div>Flujo neto<strong>$ {{ net }}</strong></div>{% endif %}
+<div class="focus">{% if user.manager %}Por cobrar{% else %}Mi saldo pendiente{% endif %}<strong>$ {{ due }}</strong></div></div>
+{% if user.manager %}<div class="band"><a class="cta" href="nueva/">+ Nueva proforma</a><a href="expense/">Registrar gasto</a><a href="income/">Otro ingreso</a>
+<span>Reporte completo</span>{% for fmt in formats %}<a href="reportes/{{ fmt }}/">{{ fmt|upper }} ↓</a>{% endfor %}</div>{% endif %}
+<div class="band"><h2>Documentos</h2><form class="search"><input type="search" name="q" aria-label="Buscar" value="{{ term }}" placeholder="Servicio o nombre"><button>Buscar</button></form></div>
+{% for q in docs %}<a class="item" href="documento/{{ q.pk }}/"><span>{{ q.code }}</span><b>{{ q.service }}<small>{{ q.name }}</small></b><span>{{ q.status }}</span><strong>$ {{ q.total }} ↗</strong></a>{% empty %}<p>No hay documentos para mostrar.</p>{% endfor %}
+<h2>Últimos movimientos</h2>
+{% for m in entries %}<div class="item"><span>{{ m.created|date:"d/m/Y" }}</span><b>{{ m.get_kind_display }} {{ m.quote.code }}</b><span>{{ m.note }}</span><strong>$ {{ m.amount }}</strong></div>{% empty %}<p>No hay movimientos registrados.</p>{% endfor %}
+{% endif %}
+<footer>Documentos internos en USD · Sin validez tributaria · Emisión SRI desactivada</footer>
+</div></body></html>

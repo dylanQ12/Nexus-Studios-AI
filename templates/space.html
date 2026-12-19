@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ area }}{% endblock %}
+{% block content %}
+<div class="profile"><img width="48" height="48" src="{% static 'avatar' %}{{ user.avatar }}.png" alt="">{{ user.role_label }}</div>
+<h1>{{ area }}</h1>
+{% if members %}
+{% for person in members %}<div class="line">{{ person.username }} <small>{{ person.role_label }}</small></div>{% endfor %}
+<a href="/mi-cuenta/">Volver al panel</a>
+{% else %}
+<p>Hola, {{ user.first_name|default:user.username }}.</p>
+<a class="line" href="/ia/">Nexus AI <span>→</span></a>
+{% if user.manager %}<a class="line" href="/panel/analitica/">Analítica del estudio <span>→</span></a>{% endif %}
+{% if user.manager %}<a class="line" href="/google/">Google Drive y Calendar <span>→</span></a>{% endif %}
+{% if user.manager %}<a class="line" href="/finanzas/">Proformas y finanzas <span>→</span></a>{% endif %}
+{% if user.manager %}<a class="line" href="{% url 'team' %}">Consultar equipo <span>→</span></a>{% endif %}
+{% if user.is_superuser %}<a class="line" href="/panel/galerias/">Galerías privadas <span>→</span></a><a class="line" href="/admin/portfolio/">Editar portafolio y marca <span>→</span></a><a class="line" href="/admin/accounts/user/">Administrar cuentas <span>→</span></a>{% endif %}
+<a class="line" href="/seguridad/">Seguridad y sesiones <span>→</span></a>
+<a class="line" href="{% url 'password' %}">Cambiar contraseña <span>→</span></a>
+{% endif %}
+<form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="primary">Cerrar sesión</button></form>
+{% endblock %}

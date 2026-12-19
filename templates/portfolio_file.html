@@ -1,0 +1,5 @@
+{% if widget.is_initial %}
+<p>Archivo guardado. Elige otro para reemplazarlo.</p>
+{% if not widget.required %}<label><input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}"> Quitar archivo</label>{% endif %}
+{% endif %}
+<input type="{{ widget.type }}" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>

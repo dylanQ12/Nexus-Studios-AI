@@ -1,0 +1,2 @@
+{% if plan.photos %}<small>Fotos · {{ plan.photos_done }}/{{ plan.photos }}</small><progress aria-label="Fotos" max="{{ plan.photos }}" value="{{ plan.photos_done }}"></progress>{% endif %}
+{% if plan.videos %}<small>Videos · {{ plan.videos_done }}/{{ plan.videos }}</small><progress aria-label="Videos" max="{{ plan.videos }}" value="{{ plan.videos_done }}"></progress>{% endif %}

@@ -1,0 +1,39 @@
+.filters,.legend,.nums,.rank{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.filters>div{display:flex;border:1px solid var(--line);padding:3px;border-radius:13px;background:var(--field);max-width:100%;flex-wrap:wrap}
+.filters a{padding:9px 14px;border-radius:10px;color:var(--sub);font-size:14px}
+.filters [aria-current]{color:white;background:var(--nx-action)}
+.insights .box{border-radius:18px;padding:clamp(14px,2vw,25px);background:var(--field);border:1px solid var(--line);min-width:0}
+.insights h2{margin:0;font-size:clamp(23px,2vw,28px)}
+.insights p,.insights small,.insights summary,.legend span{color:var(--sub);font-size:13px}
+.legend h2{margin-right:auto}
+.legend span:before{display:inline-block;content:"";width:9px;height:9px;border-radius:3px;margin-right:6px;background:#537eef}
+.legend span:last-child:before{background:#eb867c}
+.plot{display:flex;margin:32px 0 16px;position:relative;background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 40px) top/100% 161px no-repeat}
+.plot button{flex:1;min-width:0;padding:0;position:relative;background:transparent;border:none}
+.plot button:hover,.plot button:focus{background:var(--nx-halo);filter:none}
+.plot svg{width:80%;height:160px;max-width:60px;fill:#537eef}
+.plot rect+rect{fill:#eb867c}
+.plot small{display:block;margin-top:6px;font-size:12px}
+.plot span{display:none;position:absolute;top:0;left:50%;transform:translateX(-50%);padding:10px 14px;border-radius:10px;font-size:13px;background:#12234b;color:white;width:175px;box-shadow:0 6px 20px #0003;pointer-events:none}
+.plot button:is(:focus,:hover){z-index:2}
+.plot button:is(:focus,:hover) span{display:block}
+.plot button:nth-child(-n+3) span{left:0;transform:none}
+.plot button:nth-last-child(-n+3) span{left:auto;right:0;transform:none}
+.insights summary{cursor:pointer}
+.nums{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.rank{font-size:14px;margin-top:16px}
+progress{width:100%;height:7px;accent-color:#537eef}
+.scrolltable{overflow:auto;margin:18px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{padding:14px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+@media(max-width:720px){
+.pair{grid-template-columns:1fr}
+.filters a{font-size:13px;padding:10px 7px}
+.plot button{position:static}
+.plot button span,.plot button:nth-child(n) span{left:50%;right:auto;transform:translateX(-50%)}
+.plot button:nth-child(even) small{visibility:hidden}
+.plot small{font-size:10px;white-space:nowrap}
+.nums span{width:100%}
+}

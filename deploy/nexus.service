@@ -1,0 +1,22 @@
+[Unit]
+Description=Nexus Studios ASGI
+After=network.target postgresql.service
+
+[Service]
+User=nexus
+Group=nexus
+WorkingDirectory=/srv/nexus/app
+EnvironmentFile=/etc/nexus/production.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/srv/nexus/app/.venv/bin/python -m uvicorn config.asgi:application --host 127.0.0.1 --port 8110 --proxy-headers --forwarded-allow-ips 127.0.0.1 --no-access-log
+Restart=on-failure
+RestartSec=5
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/srv/nexus/private
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
