@@ -7,8 +7,8 @@
 <link rel="icon" href="{% static 'nexus.svg' %}" type="image/svg+xml">
 <link rel="stylesheet" href="{% static 'nexus.css' %}?v=144">
 <link rel="stylesheet"  href="{% static 'style.css' %}?v=120">
-<link rel="stylesheet" href="{% static 'portal.css' %}?v=151">
-<script defer src="{% static 'portal.js' %}?v=151"></script>
+<link rel="stylesheet" href="{% static 'portal.css' %}?v=171">
+<script defer src="{% static 'portal.js' %}?v=171"></script>
 </head>
 <body class="client-gallery{% if guest %} invited{% endif %}" data-palette="{{ project.presentation.palette|default:'nexus' }}">
 <nav><div class="logo"><span class="nx-mark" aria-hidden="true"></span>NEXUS <small>STUDIOS</small></div>
@@ -20,10 +20,10 @@
 <div class="banner">
 {% if cover %}<img alt="" src="{% url media_url cover.pk %}" fetchpriority="high">{% endif %}
 {% if guest %}<span>Acceso de invitado</span>{% elif review %}<a href="{% url 'studio_edit' project.pk %}">← Vista del estudio · Solo lectura · {{ project.access_label }}</a>{% else %}<a href="{% url 'portal' %}">← Mis proyectos</a>{% endif %}<div>
-<small class="folio">NEXUS STUDIOS &nbsp; / &nbsp; GALERÍA PRIVADA</small><h1>{{ project.title }}</h1>
+<small class="folio">NEXUS STUDIOS &nbsp; / &nbsp; GALERÍA PRIVADA</small><h1>{{ project.title }}</h1>{% if items %}<a class="jump" href="#collection">Ver colección ↓</a>{% endif %}
 {% if not guest %}<div class="meta"><strong>{{ project.get_stage_display }}</strong>
 {% if project.date %}<span>Evento · {{ project.date|date:"j M Y" }}</span>{% endif %}
-{% if project.due %}<span>Entrega prevista · {{ project.due|date:"j M Y" }}</span>{% endif %}
+{% if project.due and project.stage != 'done' %}<span>Entrega prevista · {{ project.due|date:"j M Y" }}</span>{% endif %}
 {% if project.expires %}<span>Disponible hasta {{ project.expires|date:"j M Y, H:i" }} (Ecuador)</span>{% endif %}</div>
 {% endif %}</div></div>
 {% if not guest %}<ol class="progress" aria-label="Etapas del proyecto">{% for code,label in stages %}
@@ -32,27 +32,29 @@
 {% if project.production.published %}<div class="meta">{% if project.production.photos %}<strong>Fotos completadas · {{ project.production.photos_done }} de {{ project.production.photos }}</strong><progress aria-label="Avance de fotos" value="{{ project.production.photos_done }}" max="{{ project.production.photos }}"></progress>{% endif %}{% if project.production.videos %}<strong>Videos completados · {{ project.production.videos_done }} de {{ project.production.videos }}</strong><progress aria-label="Avance de videos" value="{{ project.production.videos_done }}" max="{{ project.production.videos }}"></progress>{% endif %}</div>{% endif %}
 {% if project.note %}<p>{{ project.note|linebreaksbr }}</p>{% endif %}
 {% endif %}{% if items %}
+<div id="collection"><h2>Colección <small>{{ items|length }}</small></h2>
+<button id="grid" hidden aria-pressed="false" aria-label="Cuadrícula compacta">Cuadrícula</button></div>
 {% if albums %}<div class="albums" role="group" aria-label="Álbumes"><button data-album="" aria-pressed="true">Todo</button>{% for name in albums %}<button data-album="{{ name }}" aria-pressed="false">{{ name }}</button>{% endfor %}</div>{% endif %}
-<div class="tools">{% if photos > 1 %}<button id="start">▷ Presentación</button>{% endif %}<button id="filter" aria-pressed="false">Solo favoritos</button>
-<span id="count" aria-live="polite"></span>
+<div class="tools">{% if photos > 1 %}<button id="start">▷ Presentación</button>{% endif %}{% if not guest %}<button id="filter" aria-pressed="false">Solo favoritos</button>
+<span id="count" aria-live="polite"></span>{% endif %}
 {% if can_download %}<a class="zip" href="{% url 'archive' project.id %}">Descargar todo · ZIP</a>{% endif %}</div>
 <div class="tiles" data-total="{{ items|length }}">
 {% for item in items %}
 <div class="tile" data-album="{{ item.album }}">
-<button class="open" data-name="{{ item.name }}" data-src="{% url media_url item.id %}" data-type="{% if item.video %}video{% else %}image{% endif %}">
+<button class="open" aria-label="Abrir {{ item.name }}" data-name="{{ item.name }}" data-src="{% url media_url item.id %}" data-type="{% if item.video %}video{% else %}image{% endif %}">
 {% if item.video %}<span class="video">▶ &nbsp; Ver video</span>{% else %}<img loading="lazy" decoding="async" src="{% url thumb_url item.id %}" alt="{{ item.name }}">{% endif %}
 </button>
 <div class="bar"><small title="{{ item.name }}">{{ item.name }}</small>
-{% if review or guest %}<span class="fav"><button disabled aria-label="Favorito del cliente" aria-pressed="{{ item.favorite|yesno:'true,false' }}" value="{{ item.favorite|yesno:'0,1' }}">{{ item.favorite|yesno:"♥,♡" }}</button></span>{% else %}<form action="{% url 'favorite' item.id %}" method="post" class="fav">{% csrf_token %}
+{% if guest %}{% elif review %}<span class="fav"><button disabled aria-label="Favorito del cliente" aria-pressed="{{ item.favorite|yesno:'true,false' }}" value="{{ item.favorite|yesno:'0,1' }}">{{ item.favorite|yesno:"♥,♡" }}</button></span>{% else %}<form action="{% url 'favorite' item.id %}" method="post" class="fav">{% csrf_token %}
 <button name="set" value="{{ item.favorite|yesno:'0,1' }}" aria-label="Favorito {{ item.name }}" aria-pressed="{{ item.favorite|yesno:'true,false' }}">{{ item.favorite|yesno:"♥,♡" }}</button></form>{% endif %}
 {% if can_download %}<a href="{% url 'download' item.id %}" aria-label="Descargar {{ item.name }}" title="Descargar original">↓</a>{% endif %}</div>
 </div>
 {% endfor %}
 </div>
-<p id="empty" hidden>No hay favoritos en esta selección.</p>
-<p id="notice" role="alert"></p>
+{% if not guest %}<p id="empty" hidden>No hay favoritos en esta selección.</p>
+<p id="notice" role="alert"></p>{% endif %}
 <dialog aria-label="Vista ampliada">
-<div class="dock"><button id="slide">Presentación</button><button id="zoom">Zoom 2×</button><button id="heart" {% if review or guest %}disabled{% endif %} aria-label="Favorito">♡</button><a id="save" hidden>Descargar</a><button id="close">Cerrar ×</button></div>
+<div class="dock"><span id="feedback" role="alert"></span><button id="slide">Presentación</button><button id="zoom">Zoom 2×</button>{% if not guest and not review %}<button id="heart" aria-label="Favorito">♡</button>{% endif %}<a id="save" hidden>Descargar</a><button id="close">Cerrar ×</button></div>
 <div class="stage"><img alt="" hidden><video hidden controls playsinline preload="none"{% if cover %} poster="{% url thumb_url cover.pk %}"{% endif %}></video></div>
 <div class="controls"><button id="prev" aria-label="Anterior">←</button><span></span><button id="next" aria-label="Siguiente">→</button></div></dialog>
 {% else %}<p>Las fotos y videos aparecerán aquí cuando el estudio los añada.</p>{% endif %}

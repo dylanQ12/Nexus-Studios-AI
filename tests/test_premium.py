@@ -118,3 +118,29 @@ class PremiumTests(TestCase):
         file=Asset.objects.create(gallery=other)
         self.assertEqual(self.client.post(self.manage,dict(action="trash",assets=[file.pk])).status_code,400)
         self.assertTrue(other.assets.exists())
+
+    def test_finished_collection(self):
+        self.g.due=timezone.localdate()
+        self.g.save()
+        self.assertContains(self.owner.get(self.g.get_absolute_url()),"Entrega prevista")
+        self.g.stage="done"
+        self.g.save()
+        page=self.owner.get(self.g.get_absolute_url())
+        self.assertNotContains(page,"Entrega prevista")
+        for control in ("grid","filter","heart","feedback"):
+            self.assertContains(page,f'id="{control}"')
+
+    def test_visitor_collection_controls(self):
+        guest=Client()
+        url=self.create()
+        guest.post(url,{"password":self.password})
+        page=guest.get(url)
+        self.assertContains(page,'id="grid"')
+        for control in ("filter","heart","count"):
+            self.assertNotContains(page,f'id="{control}"')
+
+    def test_studio_collection_controls(self):
+        page=self.client.get(reverse("studio_view",args=[self.g.pk]))
+        self.assertContains(page,'id="filter"')
+        self.assertNotContains(page,'id="heart"')
+        self.assertNotContains(page,'class="zip"')
