@@ -1,0 +1,11 @@
+{% url 'premium' project.pk as manage %}
+<div class="queue" hidden><label id="drop">Arrastra fotos y videos o selecciona archivos<input type="file" multiple accept="image/webp,image/jpeg,image/png,video/mp4" id="files"></label>
+<label>Álbum de destino<input maxlength="60" id="destination" placeholder="Opcional"></label>
+<button id="send-files" disabled>Subir archivos</button>
+<progress id="overall" max="100" value="0" aria-label="Progreso total"></progress><div id="jobs"></div><p id="status" role="status">Los archivos se incorporan al subirlos. Si la galería está publicada, el cliente podrá verlos.</p></div>
+<div class="tools" id="bulk" hidden><button id="all" type="button">Seleccionar todo</button><span id="chosen" aria-live="polite"></span>
+<button type="button" id="remove">Mover a papelera</button>
+<form id="sort" action="{{ manage }}" method="post">{% csrf_token %}<button name="action" value="order">Guardar orden</button></form></div>
+{% if trash %}<details class="settings"><summary>Papelera · {{ trash|length }}</summary><form method="post" action="{{ manage }}">{% csrf_token %}
+{% for file in trash %}<label><input type="checkbox" value="{{ file.pk }}" name="assets"> {{ file.name }}</label>{% endfor %}
+<button name="action" value="restore">Restaurar selección</button></form></details>{% endif %}

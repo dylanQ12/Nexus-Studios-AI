@@ -3,12 +3,22 @@ import zipfile
 from functools import wraps
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count, Prefetch
+from django.db.models import F
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_POST
-from .models import Gallery, Asset
+from django.views.decorators.http import require_POST, require_safe
+from django.http import HttpResponseBadRequest
+from .models import Gallery, Asset, Presentation
+from .proofs import proof
+
+
+def count(project,field):
+    counters=Presentation.objects.filter(gallery=project)
+    if not counters.update(**{field:F(field)+1}):
+        _,created=Presentation.objects.get_or_create(gallery=project,defaults={field:1})
+        if not created:
+            counters.update(**{field:F(field)+1})
 
 
 def client_only(view):
@@ -22,37 +32,60 @@ def client_only(view):
     return allowed
 
 
-@client_only
-def portal(request):
-    projects = Gallery.available(request.user).annotate(total=Count("assets")).prefetch_related(
-        Prefetch("assets", queryset=Asset.objects.filter(video=False).order_by("-cover","pk")[:1], to_attr="covers"))
-    return render(request, "portal.html", {"projects": projects})
-
-
-@client_only
+@never_cache
+@login_required
+@require_safe
 def gallery(request, pk):
-    project = get_object_or_404(Gallery.available(request.user).select_related("production"), pk=pk)
+    if request.user.is_superuser:
+        return redirect("studio_view",pk=pk)
+    if request.user.internal:
+        raise PermissionDenied
+    return render_gallery(request,Gallery.available(request.user),pk)
+
+
+def render_gallery(request, queryset, pk, review=False,guest=False):
+    project = get_object_or_404(queryset.select_related("production","presentation"), pk=pk)
+    if not review and request.method=="GET":
+        count(project,"guests" if guest else "views")
     items = list(project.assets.all())
+    if guest:
+        for n,item in enumerate(items,1):
+            item.name=("Video " if item.video else "Foto ")+str(n)
+            item.favorite=False
     photos = [item for item in items if not item.video]
     cover = next((item for item in photos if item.cover), photos[0] if photos else None)
     return render(request, "portal.html", {
+        "guest":guest,"review":review, "can_download":project.download and not (review or guest),
+        "media_url":"studio_media" if review else "guest_media" if guest else "preview",
+        "thumb_url":"studio_thumb" if review else "guest_thumb" if guest else "thumb",
+        "albums":list(dict.fromkeys(it.album for it in items if it.album)),
         "project":project, "items":items, "cover":cover, "stages":Gallery.Stage.choices,
         "current":Gallery.Stage.values.index(project.stage), "photos":len(photos),
     })
 
 
 def owned(request, pk):
-    return get_object_or_404(Asset.objects.select_related("gallery"),
+    return get_object_or_404(Asset.objects.select_related("gallery__presentation"),
                              gallery__in=Gallery.available(request.user), pk=pk)
 
 
 @client_only
+@require_safe
 def content(request, pk, download=False):
     item = owned(request, pk)
     if download and not item.gallery.download:
         raise PermissionDenied
+    response=serve_file(item,download)
+    if download and request.method=="GET":
+        count(item.gallery,"downloads")
+    return response
+
+
+def serve_file(item,download=False):
     target = item.original if download else item.preview
     try:
+        if not download and not item.video:
+            return proof(item)
         return FileResponse(target.open("rb"), as_attachment=download,
                             filename=item.name if download else "",
                             content_type="application/octet-stream" if download else (
@@ -65,6 +98,8 @@ def content(request, pk, download=False):
 @require_POST
 def favorite(request, pk):
     item = owned(request, pk)
+    if request.POST.get("set") not in ("0","1"):
+        return HttpResponseBadRequest("Selección no válida.")
     item.favorite = request.POST.get("set") == "1"
     item.save(update_fields=["favorite"])
     if request.headers.get("Accept") == "application/json":
@@ -73,6 +108,7 @@ def favorite(request, pk):
 
 
 @client_only
+@require_safe
 def archive(request, pk):
     project = get_object_or_404(Gallery.available(request.user), pk=pk)
     if not project.download:
@@ -80,6 +116,8 @@ def archive(request, pk):
     items = project.assets.all()
     if request.GET.get("favoritas") == "1":
         items = items.filter(favorite=True)
+    if "album" in request.GET:
+        items = items.filter(album=request.GET["album"])
     if not items.exists():
         raise Http404
     stream = tempfile.TemporaryFile()
@@ -88,7 +126,12 @@ def archive(request, pk):
             for item in items.iterator():
                 out.write(item.original.path, arcname=f"{item.pk:04}_{item.name}")
         stream.seek(0)
+        if request.method=="GET":
+            count(project,"downloads")
         return FileResponse(stream, as_attachment=True, filename=f"Nexus-{project.id.hex[:8]}.zip")
+    except FileNotFoundError:
+        stream.close()
+        raise Http404
     except Exception:
         stream.close()
         raise

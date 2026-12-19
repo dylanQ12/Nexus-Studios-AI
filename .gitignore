@@ -13,3 +13,4 @@ staticfiles/
 .vscode/
 .pytest_cache/
 fases/
+backups/

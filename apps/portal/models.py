@@ -41,6 +41,14 @@ class Gallery(models.Model):
     def __str__(self):
         return self.title
 
+    @property
+    def access_label(self):
+        if not self.visible:
+            return "Oculta"
+        if self.expires and self.expires <= timezone.now():
+            return "Vencida"
+        return "Publicada"
+
     def get_absolute_url(self):
         return reverse("gallery", args=[self.pk])
 
@@ -50,18 +58,49 @@ class Gallery(models.Model):
             models.Q(expires=None) | models.Q(expires__gt=timezone.now()))
 
 
+class ActiveAssets(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(removed=False)
+
+
 class Asset(models.Model):
+    objects = ActiveAssets()
+    all_files = models.Manager()
+    removed = models.BooleanField(default=False, editable=False)
+    position = models.PositiveIntegerField(default=2147483647, editable=False)
     gallery = models.ForeignKey(Gallery, on_delete=models.CASCADE, related_name="assets")
     original = models.FileField(upload_to=private_file)
     preview = models.FileField(upload_to=private_file)
     name = models.CharField("Archivo", max_length=240)
     video = models.BooleanField("Video", default=False)
     favorite = models.BooleanField("Favorito", default=False)
+    album = models.CharField("Álbum", max_length=60, blank=True)
     cover = models.BooleanField(default=False, verbose_name="Portada")
 
     class Meta:
-        ordering = ["pk"]
+        ordering = ["position","pk"]
         verbose_name = "archivo"
 
     def __str__(self):
         return self.name
+
+
+class Presentation(models.Model):
+    gallery = models.OneToOneField(Gallery,on_delete=models.CASCADE,related_name="presentation")
+    palette = models.CharField("Estilo",max_length=10,default="nexus",choices=[
+        ("nexus","Nexus · azul"),("amber","Editorial · ámbar"),("pine","Bosque · verde"),("mono","Minimal · grafito")])
+    watermark = models.CharField("Marca de agua en fotos",max_length=42,blank=True,
+        help_text="Deja vacío para desactivar. Solo afecta a vistas previas y miniaturas.")
+    token = models.UUIDField(unique=True,null=True,editable=False)
+    password = models.CharField(max_length=200,blank=True,editable=False)
+    views = models.PositiveBigIntegerField(default=0,editable=False)
+    guests = models.PositiveBigIntegerField(default=0,editable=False)
+    downloads = models.PositiveBigIntegerField(default=0,editable=False)
+
+
+class ClientSpace(models.Model):
+    owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    nickname = models.CharField("Nombre para el saludo",max_length=45,blank=True)
+    photo = models.BinaryField(blank=True,default=bytes)
+    has_photo = models.BooleanField(default=False)
+    seen = models.JSONField(default=list)

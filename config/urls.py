@@ -2,7 +2,7 @@ from apps.public_site import editor
 from apps.dashboard import desk
 from apps.dashboard.analytics import insights
 from apps.chats import views as chat
-from apps.portal import studio
+from apps.portal import studio, premium
 from apps.portal import views as deliveries
 from apps.portfolio.views import public_asset
 from django.contrib import admin
@@ -13,9 +13,14 @@ from apps.public_site.views import home, account, quote
 from apps.core.views import health
 from apps.dashboard.views import dashboard
 from apps.dashboard import operations as ops
-from apps.portal.views import portal
+from apps.portal.client import home as portal, portrait, mark_read
 
 urlpatterns = [
+    path("panel/galerias/<uuid:pk>/gestionar/",premium.manage,name="premium"),
+    path("panel/galerias/<uuid:pk>/subir/",premium.upload,name="upload_asset"),
+    path("invitacion/<uuid:token>/",premium.guest,name="guest"),
+    path("invitacion/foto/<int:pk>/",premium.guest_media,name="guest_media"),
+    path("invitacion/mini/<int:pk>/",premium.guest_media,{"thumbnail":True},name="guest_thumb"),
     path("panel/web/",editor.edit,name="web_editor"),
     path("panel/web/version/<int:version>/",editor.preview,name="web_version"),
     path("panel/web/vista/",editor.preview,name="web_preview"),
@@ -41,6 +46,9 @@ urlpatterns = [
     path("ia/historial/",chat.history),
     path("ia/modelos/",chat.probe),
     path("ia/hilo/<uuid:pk>/",chat.detail),
+    path("panel/galerias/<uuid:pk>/vista/",studio.review,name="studio_view"),
+    path("panel/galerias/<uuid:pk>/album/",studio.assign_album,name="assign_album"),
+    path("panel/galerias/archivo/<int:pk>/",studio.media,name="studio_media"),
     path("panel/galerias/", studio.index, name="studio"),
     path("panel/galerias/nueva/", studio.edit, name="studio_new"),
     path("panel/galerias/<uuid:pk>/", studio.edit, name="studio_edit"),
@@ -55,6 +63,8 @@ urlpatterns = [
     path("salir/", LogoutView.as_view(), name="logout"),
     path("clave/", PasswordChangeView.as_view(template_name="password.html", success_url="/clave/lista/"), name="password"),
     path("clave/lista/", PasswordChangeDoneView.as_view(template_name="done.html"), name="done"),
+    path("portal/perfil/foto/",portrait,name="client_photo"),
+    path("portal/avisos/leidos/",mark_read,name="client_read"),
     path("portal/", portal, name="portal"),
     path("portal/<uuid:pk>/", deliveries.gallery, name="gallery"),
     path("portal/<uuid:pk>/zip/", deliveries.archive, name="archive"),

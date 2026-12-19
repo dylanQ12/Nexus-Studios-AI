@@ -1,0 +1,13 @@
+{% url 'premium' project.pk as manage %}
+<div class="figures"><div>Visitas del cliente<b>{{ stats.views|default:0 }}</b></div><div>Visitas de invitados<b>{{ stats.guests|default:0 }}</b></div><div>Descargas iniciadas<b>{{ stats.downloads|default:0 }}</b></div></div>
+<div class="panels">
+<details><summary>Estilo y marca de agua</summary>
+<form method="post" action="{{ manage }}">{% csrf_token %}{{ look.as_p }}<small>Los originales, las descargas y los videos se mantienen sin marca.</small><button name="action" value="look">Guardar estilo</button></form></details>
+<details {% if link %}open{% endif %}><summary>Invitados con contraseña</summary>
+<p>Solo lectura mientras la galería esté publicada. Comparte la contraseña por separado.</p>
+{% if link %}<label>Enlace privado<input id="private-link" readonly value="{{ link }}"></label>
+<button type="button" id="copy-link">Copiar enlace</button>
+<form action="{{ manage }}" method="post">{% csrf_token %}<button name="action" value="revoke">Revocar enlace</button></form>{% endif %}
+<form action="{{ manage }}" method="post">{% csrf_token %}<label>Nueva contraseña · mínimo 12 caracteres<input type="password" name="password" required minlength="12" maxlength="128" autocomplete="new-password"></label><button name="action" value="create">{% if link %}Reemplazar enlace y contraseña{% else %}Crear enlace{% endif %}</button></form></details>
+</div>
+<details class="settings" {% if form.errors %}open{% endif %}><summary>Datos, permisos y carga por lote</summary>
