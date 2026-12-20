@@ -45,10 +45,12 @@ class Editor(GalleryForm):
 @studio_only
 def index(request):
     query = request.GET.get("q","").strip()[:100]
-    projects = Gallery.objects.select_related("client").annotate(
+    projects = Gallery.objects.select_related("client","selection").annotate(
         total=Count("assets",filter=Q(assets__removed=False)), selected=Count("assets",filter=Q(assets__favorite=True,assets__removed=False)))
     if query:
         projects = projects.filter(Q(title__icontains=query)|Q(client__username__icontains=query))
+    if request.GET.get("selecciones")=="nuevas":
+        projects=projects.filter(selection__submitted__isnull=False,selection__reviewed=False)
     return render(request, "studio.html", {"projects":projects, "query":query})
 
 
@@ -113,7 +115,7 @@ def review(request,pk):
 @studio_only
 @require_safe
 def media(request,pk):
-    return serve_file(get_object_or_404(Asset.objects.select_related("gallery__presentation"),pk=pk))
+    return serve_file(get_object_or_404(Asset.objects.select_related("gallery__presentation"),pk=pk),request=request)
 
 
 class AlbumForm(forms.Form):

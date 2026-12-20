@@ -122,4 +122,4 @@ def guest_media(request,pk,thumbnail=False):
     if (not prefs or not prefs.token or item.gallery.access_label!="Publicada"
             or request.session.get("guest_"+item.gallery_id.hex)!=prefs.token.hex):
         raise Http404
-    return resized(item) if thumbnail else serve_file(item)
+    return resized(item) if thumbnail else serve_file(item,request=request)

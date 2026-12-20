@@ -104,3 +104,50 @@ class ClientSpace(models.Model):
     photo = models.BinaryField(blank=True,default=bytes)
     has_photo = models.BooleanField(default=False)
     seen = models.JSONField(default=list)
+
+
+class Selection(models.Model):
+    gallery = models.OneToOneField(Gallery, on_delete=models.CASCADE, related_name="selection")
+    limit = models.PositiveIntegerField()
+    revision = models.PositiveIntegerField(default=1)
+    picks = models.JSONField(default=list)
+    submitted = models.DateTimeField(null=True)
+    reviewed = models.BooleanField(default=False)
+
+
+def cinema_file(instance, filename):
+    return private_file(instance.asset, filename)
+
+
+class Cut(models.Model):
+    asset = models.ForeignKey(Asset, on_delete=models.CASCADE, related_name="cuts")
+    number = models.PositiveIntegerField()
+    source = models.FileField(upload_to=cinema_file)
+    original = models.FileField(upload_to=cinema_file)
+    name = models.CharField(max_length=240)
+    poster = models.FileField(upload_to=cinema_file, blank=True)
+    variants = models.JSONField(default=dict)
+    duration = models.FloatField(default=0)
+    quality = models.CharField(max_length=20, default="Principal")
+    status = models.CharField(max_length=12,default="pending",choices=[
+        ("pending","Por revisar"),("changes","Correcciones solicitadas"),("approved","Aprobado")])
+    decided = models.DateTimeField(null=True)
+    plays = models.PositiveBigIntegerField(default=0)
+    downloads = models.PositiveBigIntegerField(default=0)
+
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=["asset","number"],name="unique_video_cut")]
+
+
+class Marker(models.Model):
+    cut = models.ForeignKey(Cut,on_delete=models.CASCADE,related_name="markers")
+    second = models.PositiveIntegerField()
+    text = models.CharField(max_length=600)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering=["second","pk"]
+
+    @property
+    def clock(self):
+        return f"{self.second//60:02d}:{self.second%60:02d}"

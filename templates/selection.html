@@ -1,0 +1,44 @@
+{% load static %}<!doctype html><html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selección · {{ gallery.title }}</title>
+<link rel="stylesheet" href="{% static 'nexus.css' %}?v=144">
+<link rel="stylesheet" href="{% static 'selection.css' %}">
+<script defer src="{% static 'theme.js' %}?v=151"></script>
+<script defer src="{% static 'selection.js' %}"></script></head>
+<body><main>
+<header><a href="{% if studio %}{% url 'studio_edit' gallery.pk %}{% else %}{{ gallery.get_absolute_url }}{% endif %}">← Volver a la galería</a><strong>NEXUS STUDIOS</strong></header>
+<p class="label">SELECCIÓN PARA EDICIÓN</p><h1>{{ gallery.title }}</h1>
+{% if state.submitted %}
+<p>Enviada el {{ state.submitted|date:"j M Y · H:i" }} · {{ rows|length }} de {{ state.limit }} fotos</p>
+{% if studio %}<form method="post" class="actions">{% csrf_token %}
+<input type="hidden" name="version" value="{{ state.revision }}">
+<a href="?txt=1">Descargar nombres · TXT ↓</a>
+{% if not state.reviewed %}<button name="action" value="review">Marcar revisada</button>{% else %}Revisada{% endif %}
+<button class="alt" name="action" value="reopen">Reabrir selección</button></form>
+{% else %}<p>El estudio recibió tu selección. Para modificarla, pide al estudio que la reabra.</p>{% endif %}
+<div class="grid">{% for row in rows %}<article>
+{% if row.available %}<img loading="lazy" src="{% if studio %}{% url 'studio_thumb' row.id %}{% else %}{% url 'thumb' row.id %}{% endif %}" alt="">{% else %}Archivo retirado{% endif %}
+<b>{{ row.name }}</b><p>{{ row.note|linebreaksbr }}</p></article>{% endfor %}</div>
+{% elif studio %}
+<p>{% if state %}Esperando el envío del cliente. Solo el cliente puede ver su borrador.{% else %}Activa la selección con la cantidad máxima de fotos del paquete.{% endif %}</p>
+<form class="actions" method="post">{% csrf_token %}<input type="hidden" name="version" value="{{ state.revision|default:0 }}">
+<label>Máximo de fotos <input type="number" name="limit" required min="1" max="10000" value="{{ state.limit }}"></label>
+<button name="action" value="limit">Guardar límite</button></form>
+{% else %}
+<p>Elige hasta {{ state.limit }} fotos. Los corazones indican tus favoritos. Solo se enviarán las fotos marcadas y sus comentarios.</p>
+{% if saved %}<p role="status">Borrador guardado.</p>{% endif %}
+{% if missing %}<p>El estudio retiró fotos de tu selección. Revisa las restantes antes de guardar.</p>{% endif %}
+{% if rows %}<noscript>Activa JavaScript para guardar tu selección.</noscript>
+<form method="post" id="choose" data-limit="{{ state.limit }}">{% csrf_token %}
+<input type="hidden" name="version" value="{{ state.revision }}"><input type="hidden" name="picks">
+<div class="actions"><strong id="counter" aria-live="polite"></strong>
+<button disabled class="alt" name="action" value="draft">Guardar borrador</button>
+<button disabled name="action" value="submit">Enviar selección</button>
+<span id="msg" role="alert"></span></div>
+<div class="grid">{% for row in rows %}<article>
+<a href="{% url 'preview' row.id %}" target="_blank" rel="noopener" aria-label="Ampliar {{ row.name }}"><img loading="lazy" src="{% url 'thumb' row.id %}" alt=""></a>
+<label><input type="checkbox" value="{{ row.id }}" {% if row.chosen %}checked{% endif %}> {% if row.favorite %}♥ {% endif %}{{ row.name }}</label>
+<small>{{ row.album }}</small>
+<textarea maxlength="400" aria-label="Comentario para {{ row.name }}" placeholder="Indicaciones para edición">{{ row.note }}</textarea></article>{% endfor %}</div>
+</form>{% else %}<p>Aún no hay fotografías disponibles.</p>{% endif %}
+{% endif %}</main></body></html>

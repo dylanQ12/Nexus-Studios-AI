@@ -8,13 +8,13 @@
 {% if project %}<script defer src="{% static 'organizer.js' %}?v=151"></script>{% endif %}</head><body>
 <nav><div class="logo"><span class="nx-mark" aria-hidden="true"></span>NEXUS <small>STUDIOS</small></div><a href="/panel/">Panel del equipo</a>
 <select id="theme" aria-label="Tema"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></nav>
-<div class="wrap studio">
+<div class="wrap studio"><p><a href="{% url 'cinema_board' %}">Nexus Cinema · Revisiones de video →</a></p>
 {% if form %}
 <a href="{% url 'studio' %}">← Galerías privadas</a>
 <h1>{{ project.title|default:"Nueva galería" }}</h1>
 {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
 {% if project %}<div class="meta"><strong>{{ project.client.username }}</strong><span>{{ project.access_label }}</span><a class="zip" href="{% url 'studio_view' project.pk %}">Ver galería →</a><a href="{{ project.get_absolute_url }}">Enlace del cliente</a><span>Para compartir, copia la dirección del enlace.</span></div>{% endif %}
-{% if project %}{% include "premium.html" %}{% endif %}
+{% if project %}<p><a href="{% url 'manage_selection' project.pk %}">Selección para edición · {% if project.selection.submitted %}Ver envío{% elif project.selection %}Pendiente{% else %}Configurar{% endif %} →</a></p>{% include "premium.html" %}{% endif %}
 <form class="editor" method="post" enctype="multipart/form-data">{% csrf_token %}
 {{ form.non_field_errors }}
 {% for field in form %}<div class="field {{ field.name }}">{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endfor %}
@@ -25,7 +25,7 @@
 <label>Álbum para la selección <input name="album" maxlength="60" placeholder="Nombre del álbum"></label>
 <button>Aplicar a seleccionados</button><small>Déjalo vacío para quitar el álbum sin borrar archivos.</small></form>
 <div class="choices" data-upload="{% url 'upload_asset' project.pk %}">{% for item in project.assets.all %}<div data-key="{{ item.pk }}">
-{% if not item.video %}<img alt="{{ item.name }}" src="{% url 'studio_thumb' item.pk %}" loading="lazy">{% else %}<strong>Video</strong>{% endif %}
+{% if not item.video %}<img alt="{{ item.name }}" src="{% url 'studio_thumb' item.pk %}" loading="lazy">{% else %}<a href="{% url 'cinema' item.pk %}">Revisar video →</a>{% endif %}
 <label><input type="checkbox" form="organize" name="assets" value="{{ item.pk }}"> {{ item.album|default:"Sin álbum" }}</label><small>{{ item.name }} {% if item.favorite %}♥ Favorito{% endif %}</small>
 {% if not item.video %}{% if item.cover %}<strong>Portada elegida</strong>{% else %}
 <form action="{% url 'set_cover' project.pk item.pk %}" method="post">{% csrf_token %}<button>Usar de portada</button></form>{% endif %}{% endif %}
@@ -34,8 +34,8 @@
 {% endif %}
 {% else %}
 <h1>Galerías <i>privadas.</i></h1>
-<div class="tools"><form class="search"><input type="search" name="q" value="{{ query }}" placeholder="Proyecto o cliente" aria-label="Proyecto o cliente"><button>Buscar</button></form>
+<div class="tools"><a href="?selecciones=nuevas">Selecciones nuevas</a><a href="?">Todas</a><form class="search"><input type="search" name="q" value="{{ query }}" placeholder="Proyecto o cliente" aria-label="Proyecto o cliente"><button>Buscar</button></form>
 <a class="zip" href="{% url 'studio_new' %}">+ Nueva galería</a></div>
-{% for item in projects %}<a class="record" href="{% url 'studio_edit' item.pk %}"><strong>{{ item.title }}</strong><span>{{ item.client.username }}</span><span>{{ item.get_stage_display }}</span><span>{{ item.total }} archivo{{ item.total|pluralize:"s" }} · {{ item.selected }} favorito{{ item.selected|pluralize:"s" }}</span><span>{{ item.access_label }} →</span></a>
+{% for item in projects %}<a class="record" href="{% url 'studio_edit' item.pk %}"><strong>{{ item.title }}</strong><span>{{ item.client.username }}</span><span>{{ item.get_stage_display }}</span><span>{{ item.total }} archivo{{ item.total|pluralize:"s" }} · {{ item.selected }} favorito{{ item.selected|pluralize:"s" }}</span><span>{% if item.selection.submitted %}{% if item.selection.reviewed %}Revisada{% else %}<b>● Nueva selección</b>{% endif %}{% elif item.selection %}Selección pendiente{% else %}{{ item.access_label }}{% endif %} →</span></a>
 {% empty %}<p>No se encontraron galerías.</p>{% endfor %}
 {% endif %}</div></body></html>

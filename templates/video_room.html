@@ -1,0 +1,52 @@
+{% load static %}<!doctype html><html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexus Cinema · {{ item.gallery.title|default:"Revisiones" }}</title>
+<link rel="stylesheet" href="{% static 'nexus.css' %}?v=144">
+<link rel="stylesheet" href="{% static 'cinema.css' %}">
+<script defer src="{% static 'cinema.js' %}"></script></head>
+<body><main>
+<header><strong>NEXUS <span>CINEMA</span></strong>
+{% if board %}<a href="{% url 'studio' %}">Galerías privadas →</a>
+{% elif studio %}<a href="{% url 'cinema_board' %}">Todas las revisiones →</a>
+{% else %}<a href="{{ item.gallery.get_absolute_url }}">Volver a la galería →</a>{% endif %}</header>
+{% if board %}
+<h1>Revisiones de video</h1>
+{% for video in items %}<a class="record" href="{% url 'cinema' video.pk %}"><b>{{ video.gallery.title }} · {{ video.gallery.client.username }}</b>
+<span>{{ video.album|default:"Video" }} / {{ video.name }}</span>
+<strong>V{{ video.version|default:1 }} · {% if video.decision == "changes" %}Correcciones solicitadas{% elif video.decision == "approved" %}Aprobado{% else %}Por revisar{% endif %} →</strong></a>
+{% empty %}<p>Sube un MP4 desde Galerías privadas para comenzar.</p>{% endfor %}
+{% else %}
+<p class="eyebrow">{{ item.album|default:"Video" }} &nbsp; / &nbsp; V{{ cut.number }} · {{ cut.get_status_display }}</p>
+<h1>{{ item.gallery.title }}</h1>
+<div class="layout"><section>
+<video controls playsinline preload="none" aria-label="{{ cut.name }}" data-memory="nx-{{ account }}-{{ cut.pk }}"
+{% if cut.poster %}poster="{% url 'cinema_media' item.pk cut.number 'poster' %}"{% endif %}
+src="{% url 'cinema_media' item.pk cut.number 'main' %}"></video>
+<div class="tools"><select id="speed" aria-label="Velocidad"><option>0.5</option><option selected value="1">1×</option><option>1.25</option><option>1.5</option><option>2</option></select>
+<select id="quality" aria-label="Resolución"><option value="{% url 'cinema_media' item.pk cut.number 'main' %}">{{ cut.quality }}</option>
+{% for key in cut.variants %}<option value="{% url 'cinema_media' item.pk cut.number key %}">{{ key|slice:"1:" }}p</option>{% endfor %}</select>
+<button id="pip" hidden>Ventana flotante</button>
+{% if current and not studio and item.gallery.download %}<a href="{% url 'download' item.pk %}">Descargar original ↓</a>{% endif %}</div>
+<p id="notice" role="alert"></p><p>{{ cut.name }}</p>
+<div class="tools">Versiones {% for version in versions %}<a href="?v={{ version.number }}" {% if version.pk == cut.pk %}aria-current="page"{% endif %}>V{{ version.number }}</a>{% endfor %}</div>
+{% if studio %}<p>{{ cut.plays }} inicios en Cinema · {{ cut.downloads }} descargas individuales registradas</p>
+{% if current %}<details><summary>Portada y nueva versión</summary>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="cut" value="{{ cut.pk }}">
+<label>Imagen de portada<input required type="file" name="file" accept="image/jpeg,image/png,image/webp"></label><button name="action" value="poster">Guardar portada</button></form>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="cut" value="{{ cut.pk }}">
+<label>Siguiente montaje · MP4 H.264 hasta 100 MB<input required type="file" name="file" accept="video/mp4"></label><button name="action" value="replace">Publicar nueva versión</button></form></details>{% endif %}{% endif %}
+</section><aside>
+<h2>Revisión · V{{ cut.number }}</h2>
+{% if not studio %}<form id="review" method="post">{% csrf_token %}<input type="hidden" name="cut" value="{{ cut.pk }}">
+{% if current and cut.status == 'pending' %}
+<input name="second" type="hidden" value="0">
+<label>Comentario en <output>00:00</output><textarea name="text" required maxlength="600" placeholder="Indica qué cambiar en este momento…"></textarea></label>
+<button class="primary" name="action" value="note">Guardar comentario</button>
+{% endif %}</form>{% endif %}
+{% for mark in markers %}<div class="mark"><button data-seek="{{ mark.second }}">{{ mark.clock }}</button><p>{{ mark.text|linebreaksbr }}</p></div>{% empty %}<p>Sin comentarios en esta versión.</p>{% endfor %}
+{% if cut.decided %}<p>{{ cut.get_status_display }} · {{ cut.decided|date:"j M Y · H:i" }}</p>{% endif %}
+{% if current and not studio and cut.status == 'pending' %}
+<form method="post" id="decision">{% csrf_token %}<input type="hidden" name="cut" value="{{ cut.pk }}">
+{% if markers %}<button name="action" value="changes">Solicitar correcciones</button>{% endif %}
+<button name="action" value="approved">Aprobar versión</button></form>
+{% endif %}</aside></div>{% endif %}</main></body></html>

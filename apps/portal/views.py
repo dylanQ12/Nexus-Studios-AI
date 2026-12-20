@@ -44,7 +44,7 @@ def gallery(request, pk):
 
 
 def render_gallery(request, queryset, pk, review=False,guest=False):
-    project = get_object_or_404(queryset.select_related("production","presentation"), pk=pk)
+    project = get_object_or_404(queryset.select_related("production","presentation","selection"), pk=pk)
     if not review and request.method=="GET":
         count(project,"guests" if guest else "views")
     items = list(project.assets.all())
@@ -75,15 +75,21 @@ def content(request, pk, download=False):
     item = owned(request, pk)
     if download and not item.gallery.download:
         raise PermissionDenied
-    response=serve_file(item,download)
+    response=serve_file(item,download,request)
     if download and request.method=="GET":
         count(item.gallery,"downloads")
+        if item.video:
+            from .models import Cut
+            Cut.objects.filter(asset=item,original=item.original.name).update(downloads=F("downloads")+1)
     return response
 
 
-def serve_file(item,download=False):
+def serve_file(item,download=False,request=None):
     target = item.original if download else item.preview
     try:
+        if item.video and not download and request is not None:
+            from .stream import movie
+            return movie(request,target)
         if not download and not item.video:
             return proof(item)
         return FileResponse(target.open("rb"), as_attachment=download,

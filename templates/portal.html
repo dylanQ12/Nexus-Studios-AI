@@ -7,7 +7,7 @@
 <link rel="icon" href="{% static 'nexus.svg' %}" type="image/svg+xml">
 <link rel="stylesheet" href="{% static 'nexus.css' %}?v=144">
 <link rel="stylesheet"  href="{% static 'style.css' %}?v=120">
-<link rel="stylesheet" href="{% static 'portal.css' %}?v=171">
+<link rel="stylesheet" href="{% static 'portal.css' %}?v=172">
 <script defer src="{% static 'portal.js' %}?v=171"></script>
 </head>
 <body class="client-gallery{% if guest %} invited{% endif %}" data-palette="{{ project.presentation.palette|default:'nexus' }}">
@@ -31,7 +31,9 @@
 {% endfor %}</ol>
 {% if project.production.published %}<div class="meta">{% if project.production.photos %}<strong>Fotos completadas · {{ project.production.photos_done }} de {{ project.production.photos }}</strong><progress aria-label="Avance de fotos" value="{{ project.production.photos_done }}" max="{{ project.production.photos }}"></progress>{% endif %}{% if project.production.videos %}<strong>Videos completados · {{ project.production.videos_done }} de {{ project.production.videos }}</strong><progress aria-label="Avance de videos" value="{{ project.production.videos_done }}" max="{{ project.production.videos }}"></progress>{% endif %}</div>{% endif %}
 {% if project.note %}<p>{{ project.note|linebreaksbr }}</p>{% endif %}
-{% endif %}{% if items %}
+{% endif %}
+{% if not guest and not review and project.selection %}<p class="tools"><a class="pick-link" href="{% url 'choose' project.pk %}">{% if project.selection.submitted %}Ver selección enviada{% else %}Elegir fotos para edición · hasta {{ project.selection.limit }}{% endif %} →</a></p>{% endif %}
+{% if items %}
 <div id="collection"><h2>Colección <small>{{ items|length }}</small></h2>
 <button id="grid" hidden aria-pressed="false" aria-label="Cuadrícula compacta">Cuadrícula</button></div>
 {% if albums %}<div class="albums" role="group" aria-label="Álbumes"><button data-album="" aria-pressed="true">Todo</button>{% for name in albums %}<button data-album="{{ name }}" aria-pressed="false">{{ name }}</button>{% endfor %}</div>{% endif %}
@@ -41,6 +43,7 @@
 <div class="tiles" data-total="{{ items|length }}">
 {% for item in items %}
 <div class="tile" data-album="{{ item.album }}">
+{% if item.video and not guest %}<a class="pick-link" href="{% url 'cinema' item.pk %}">Nexus Cinema · Revisar video →</a>{% endif %}
 <button class="open" aria-label="Abrir {{ item.name }}" data-name="{{ item.name }}" data-src="{% url media_url item.id %}" data-type="{% if item.video %}video{% else %}image{% endif %}">
 {% if item.video %}<span class="video">▶ &nbsp; Ver video</span>{% else %}<img loading="lazy" decoding="async" src="{% url thumb_url item.id %}" alt="{{ item.name }}">{% endif %}
 </button>
