@@ -103,6 +103,11 @@ AUTH_PASSWORD_VALIDATORS = [
 
 NEXUS_WHATSAPP = os.getenv("NEXUS_WHATSAPP", "")
 MEDIA_ROOT = BASE_DIR / "media"
+if not PRODUCTION and os.getenv("NEXUS_LOCAL_MEDIA_ROOT"):
+    external=Path(os.environ["NEXUS_LOCAL_MEDIA_ROOT"])
+    if not external.is_absolute() or external.resolve().is_relative_to(BASE_DIR.resolve()) or not external.is_dir():
+        raise ImproperlyConfigured("NEXUS_LOCAL_MEDIA_ROOT debe ser una carpeta privada existente y externa al proyecto.")
+    MEDIA_ROOT=external.resolve()
 
 # Keep the optional OpenRouter key outside the project and OneDrive.
 NEXUS_ROUTER_FILE = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".config") / "NexusStudios" / "openrouter.env"

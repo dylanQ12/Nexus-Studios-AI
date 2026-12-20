@@ -76,3 +76,34 @@ input[type=text]{font-size:16px}
 @media(max-width:960px){.hero{min-height:clamp(220px,48vw,360px)}nav{font-size:13px;gap:4px}nav a{padding:8px 0}}
 @media(max-width:540px){.metrics{gap:8px}.metrics a{padding:12px;font-size:12px}.track,.box{padding:14px}.lead small{letter-spacing:.12em}nav{font-size:12px}.mark{gap:4px}.shell{width:92%}header .shell{gap:8px;padding:10px 0}main{padding-top:20px}}
 @media(max-width:385px){nav{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}}
+/* Accesos de entrega */
+main.shell{padding-top:26px}
+.lead small{font-weight:600;letter-spacing:.14em}
+html body h1{font-size:clamp(27px,3vw,37px)}
+.metrics a{position:relative;padding:15px 18px;background:linear-gradient(120deg,var(--nx-card),var(--nx-rail))}
+.metrics a:before{content:"";display:inline-block;margin-right:8px;width:7px;height:7px;border-radius:50%;background:#749cf9;vertical-align:middle}
+.metrics a:nth-child(2):before{background:#33bda2}
+.metrics a:nth-child(3):before{background:#e8a33b}
+.metrics a:nth-child(4):before{background:#ae8ef1}
+.metrics a:hover,.quick a:hover{border-color:var(--nx-link);text-decoration:none}
+.quick{display:flex;gap:9px;flex-wrap:wrap;border-bottom:1px solid var(--nx-line);padding-bottom:14px;margin-bottom:14px}
+.quick a{border:1px solid var(--nx-line);background:var(--nx-bg);font-size:13px;font-weight:550;border-radius:24px;padding:11px 15px}
+.track progress{display:block;height:7px;margin:12px 0 16px}
+.hero:after{background:linear-gradient(18deg,#030818ed 0%,#040b207a 43%,transparent 82%)}
+.box:has(.days){background:linear-gradient(160deg,var(--nx-rail),var(--nx-card) 65%)}
+section:target,h2:target{color:var(--nx-link)}
+.days a{border-radius:50px}
+@media(prefers-reduced-motion:no-preference){
+.metrics a,.quick a,.project{transition:border-color .18s,transform .18s}
+.metrics a:hover{transform:translateY(-2px)}
+.project:hover{border-color:var(--nx-link)}
+}
+@media(max-width:540px){
+.metrics a{padding:12px 10px}
+.metrics a:before{margin-right:5px;width:6px;height:6px}
+.quick a{flex:1 1 145px;text-align:center;font-size:13px;padding:10px}
+.hero h3{font-size:25px}
+.lead small{letter-spacing:.08em}
+.chip{min-height:42px}
+nav a{padding:12px 0}
+}

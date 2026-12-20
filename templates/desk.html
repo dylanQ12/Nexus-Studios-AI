@@ -3,7 +3,7 @@
 <title>Panel del equipo · Nexus Studios</title>
 <link rel="icon" href="{% static 'nexus.svg' %}">
 <link rel="stylesheet" href="{% static 'nexus.css' %}?v=144">
-<link rel="stylesheet" href="{% static 'desk.css' %}?v=140">
+<link rel="stylesheet" href="{% static 'desk.css' %}?v=174">
 {% if section == "web" %}<link rel="stylesheet" href="{% static 'editor.css' %}?v=144"><script defer src="{% static 'editor.js' %}?v=144"></script>{% endif %}
 <script defer src="{% static 'theme.js' %}?v=140"></script><script defer src="{% static 'desk.js' %}?v=140"></script></head>
 <body>
@@ -19,6 +19,7 @@
 {% if user.is_superuser %}<a href="/panel/galerias/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3z M3 17l6-6 5 5 3-3 4 4 M17 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg>Galerías privadas</a>{% endif %}
 <a href="/finanzas/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 8V4H3v16h18V8H3 M21 12h-6v4h6"/></svg>Finanzas</a><a href="/panel/analitica/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3v17h17 M9 16v-5 M14 16V5 M19 16V8"/></svg>Analítica</a>
 <a href="{% url 'desk_tasks' %}" {% if section == "tasks" or section == "task_edit" %}aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6l2 2 4-5 M12 6h9 M4 16l2 2 4-5 M12 16h9"/></svg>Tareas</a>
+{% if user.is_superuser %}<a href="{% url 'cinema_board' %}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h13v14H3z M16 10l6-4v12l-6-4"/></svg>Nexus Cinema</a>{% endif %}
 <small>HERRAMIENTAS</small>
 <a href="/ia/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9z M19 2v5 M16.5 4.5h5"/></svg>Nexus AI</a><a href="/google/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v16H3z M7 3v5 M17 3v5 M3 11h18 M8 16h3"/></svg>Drive y Calendar</a><a href="/panel/equipo/" {% if section == "team" %}aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 8h20v13H2z M8 8V4h8v4 M2 13h20 M12 12v3"/></svg>Equipo</a>
 {% if user.is_superuser %}<a href="{% url 'desk_settings' %}" {% if section == "settings" %}aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 17h18M8 3v6M16 14v6"/></svg>Configuración</a><a href="{% url 'web_editor' %}" {% if section == "web" %}aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 10h20M8 10v10"/></svg>Página principal</a><a href="/admin/portfolio/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7h8l2 3h10v11H2z M5 7V4h14v6"/></svg>Portafolio y marca</a><a href="/admin/accounts/user/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21q0-6 8-6t8 6"/></svg>Cuentas</a>{% endif %}
@@ -40,7 +41,7 @@
 <a href="/panel/entregas/?estado=soon"><small>Próximos 7 días</small><b>{{ soon }}</b></a>
 <a href="/panel/solicitudes/"><small>Sin atender</small><b>{{ unanswered }}</b></a></div>
 {% if section == "home" %}
-<div class="shortcuts"><a href="{% url 'desk_tasks' %}">Tareas abiertas · {{ pending_tasks }}</a><a href="/panel/entregas/?estado=missing">Sin fecha →</a><a href="/finanzas/nueva/">＋ Proforma</a><a href="{{ request.get_full_path }}">Actualizar ↻</a></div>
+<div class="shortcuts">{% if user.is_superuser %}<a href="{% url 'studio' %}?selecciones=nuevas">Selecciones nuevas →</a>{% endif %}<a href="{% url 'desk_tasks' %}">Tareas abiertas · {{ pending_tasks }}</a><a href="/panel/entregas/?estado=missing">Sin fecha →</a><a href="/finanzas/nueva/">＋ Proforma</a><a href="{{ request.get_full_path }}">Actualizar ↻</a></div>
 <div class="split" id="agenda"><div class="card">
 <div class="line"><h2>{{ month|date:"F Y"|capfirst }}</h2><a href="{% querystring mes=prev|date:"Y-m" dia=None %}#agenda" aria-label="Mes anterior">‹</a><a href="{% querystring mes=today|date:"Y-m" dia=None %}#agenda" id="today">Hoy</a><a href="{% querystring mes=next|date:"Y-m" dia=None %}#agenda" aria-label="Mes siguiente">›</a></div>
 <div class="calendar">{% for d in week %}<small>{{ d }}</small>{% endfor %}
@@ -75,7 +76,7 @@
 {% else %}
 <div class="card"><div class="line"><h2>{{ r.name }}</h2><small>{{ r.created|date:"d M Y" }}</small></div><b>{{ r.service.name }}</b><p>{{ r.message|linebreaksbr }}</p>
 {% if r.followup %}<p>{{ r.followup.note }}</p>{% if not r.handled %}<small>Próximo contacto · {{ r.followup.next_date|date:"d M Y"|default:"Sin fecha" }}</small>{% endif %}{% endif %}
-<div class="shortcuts"><a href="{% url 'desk_follow' r.pk %}">Seguimiento</a><a href="{% url 'desk_clients' %}?q={{ r.email|urlencode }}">Buscar cliente</a>{% if user.is_superuser %}<a href="{% url 'desk_new' %}?solicitud={{ r.pk }}">Crear ficha →</a>{% endif %}</div><div class="line"><a href="mailto:{{ r.email }}">{{ r.email }}</a><form action="{% url 'desk_handle' r.pk %}{% querystring %}" method="post">{% csrf_token %}{% if r.handled %}<button name="action" value="open">Reabrir</button>{% else %}<button name="action" value="close">Marcar atendida</button>{% endif %}</form></div></div>
+<div class="shortcuts">{% if user.is_superuser %}<a href="{% url 'studio' %}?selecciones=nuevas">Selecciones nuevas →</a>{% endif %}<a href="{% url 'desk_follow' r.pk %}">Seguimiento</a><a href="{% url 'desk_clients' %}?q={{ r.email|urlencode }}">Buscar cliente</a>{% if user.is_superuser %}<a href="{% url 'desk_new' %}?solicitud={{ r.pk }}">Crear ficha →</a>{% endif %}</div><div class="line"><a href="mailto:{{ r.email }}">{{ r.email }}</a><form action="{% url 'desk_handle' r.pk %}{% querystring %}" method="post">{% csrf_token %}{% if r.handled %}<button name="action" value="open">Reabrir</button>{% else %}<button name="action" value="close">Marcar atendida</button>{% endif %}</form></div></div>
 {% endif %}
 {% empty %}<p>No hay resultados.</p>{% endfor %}
 {% elif section == "new_client" %}

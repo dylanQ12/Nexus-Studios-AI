@@ -4,7 +4,7 @@
 <script defer src="{% static 'theme.js' %}?v=151"></script>
 <link rel="icon" href="{% static 'nexus.svg' %}" type="image/svg+xml">
 <link rel="stylesheet" href="{% static 'nexus.css' %}?v=111">
-<link rel="stylesheet"  href="{% static 'style.css' %}?v=120"><link rel="stylesheet" href="{% static 'portal.css' %}?v=151">
+<link rel="stylesheet"  href="{% static 'style.css' %}?v=120"><link rel="stylesheet" href="{% static 'portal.css' %}?v=174">
 {% if project %}<script defer src="{% static 'organizer.js' %}?v=151"></script>{% endif %}</head><body>
 <nav><div class="logo"><span class="nx-mark" aria-hidden="true"></span>NEXUS <small>STUDIOS</small></div><a href="/panel/">Panel del equipo</a>
 <select id="theme" aria-label="Tema"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></nav>
@@ -14,7 +14,7 @@
 <h1>{{ project.title|default:"Nueva galería" }}</h1>
 {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
 {% if project %}<div class="meta"><strong>{{ project.client.username }}</strong><span>{{ project.access_label }}</span><a class="zip" href="{% url 'studio_view' project.pk %}">Ver galería →</a><a href="{{ project.get_absolute_url }}">Enlace del cliente</a><span>Para compartir, copia la dirección del enlace.</span></div>{% endif %}
-{% if project %}<p><a href="{% url 'manage_selection' project.pk %}">Selección para edición · {% if project.selection.submitted %}Ver envío{% elif project.selection %}Pendiente{% else %}Configurar{% endif %} →</a></p>{% include "premium.html" %}{% endif %}
+{% if project %}<div class="studio-actions"><a href="{% url 'uploads' project.pk %}">Subir video · hasta 10 GB →</a><a href="{% url 'manage_selection' project.pk %}">Selección para edición · {% if project.selection.submitted %}Ver envío{% elif project.selection %}Pendiente{% else %}Configurar{% endif %} →</a></div>{% include "premium.html" %}{% endif %}
 <form class="editor" method="post" enctype="multipart/form-data">{% csrf_token %}
 {{ form.non_field_errors }}
 {% for field in form %}<div class="field {{ field.name }}">{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endfor %}

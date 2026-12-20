@@ -151,3 +151,27 @@ class Marker(models.Model):
     @property
     def clock(self):
         return f"{self.second//60:02d}:{self.second%60:02d}"
+
+
+class Transfer(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    gallery = models.ForeignKey(Gallery,on_delete=models.CASCADE)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.CASCADE)
+    name = models.CharField(max_length=200)
+    album = models.CharField(max_length=60,blank=True)
+    size = models.BigIntegerField()
+    received = models.BigIntegerField(default=0)
+    fingerprint = models.CharField(max_length=64)
+    state = models.CharField(max_length=12,default="upload",choices=[
+        ("upload","En carga"),("queued","En cola"),("working","Procesando"),
+        ("failed","Error de conversión"),("ready","Listo para publicar"),("published","Publicado")])
+    asset = models.OneToOneField(Asset,on_delete=models.CASCADE,null=True)
+    updated = models.DateTimeField(auto_now=True)
+
+    @property
+    def percent(self):
+        return self.received*100//self.size
+
+    @property
+    def folder(self):
+        return Path(settings.MEDIA_ROOT)/"private"/str(self.gallery_id)/"incoming"/self.pk.hex

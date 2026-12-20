@@ -1,10 +1,10 @@
 {% load static %}<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mi espacio · Nexus Studios</title><link rel="icon" href="{% static 'nexus.svg' %}">
-<link rel="stylesheet" href="{% static 'nexus.css' %}?v=144"><link rel="stylesheet" href="{% static 'client.css' %}?v=61">
+<link rel="stylesheet" href="{% static 'nexus.css' %}?v=144"><link rel="stylesheet" href="{% static 'client.css' %}?v=174">
 <script defer src="{% static 'theme.js' %}?v=150"></script></head><body id="top">
 <header><div class="shell"><a class="mark" href="{% url 'portal' %}"><span class="nx-mark"></span>NEXUS <small>STUDIOS</small></a>
-<nav><a href="#projects">Proyectos</a><a href="#agenda">Calendario</a><a href="#files">Descargas</a><a href="#billing">Pagos</a><a href="{% url 'nexus_chat' %}">✧ Nexus AI</a></nav>
+<nav><a href="#projects">Proyectos</a><a href="#agenda">Calendario</a><a href="#files">Descargas</a><a href="#billing">Pagos</a><a href="{% url 'nexus_chat' %}">Nexus AI</a></nav>
 <select id="theme" aria-label="Tema"><option value="auto">Automático</option><option value="dark">Oscuro</option><option value="light">Claro</option></select>
 <a href="#profile" aria-label="Mi perfil"><img class="avatar" width="40" height="40" src="{% if space.has_photo %}{% url 'client_photo' %}{% else %}{% with n=user.avatar|stringformat:'s' %}{% static 'avatar'|add:n|add:'.png' %}{% endwith %}{% endif %}" alt=""></a></div></header>
 <main class="shell">
@@ -14,18 +14,22 @@
 <a class="chip" href="#news">Avisos {% if unread %}<b>{{ unread|length }}</b>{% endif %} ↓</a></div>
 <div class="metrics">
 <a href="#projects">En curso<strong>{{ pending }}</strong></a>
-<a href="#files">Galerías con descarga<strong>{{ ready|length }}</strong></a>
+<a href="#files">Para descargar<strong>{{ ready|length }}</strong></a>
 <a href="#billing">Saldo pendiente<strong>$ {{ balance|floatformat:2 }}</strong></a>
 <a href="{% if upcoming %}?mes={{ upcoming.0|date:'Y-m' }}{% endif %}#agenda">{% if upcoming %}{{ upcoming.1 }}<strong>{{ upcoming.0|date:"j M Y" }}</strong>{% else %}Próxima fecha<strong>Sin agendar</strong>{% endif %}</a>
 </div>
 {% if form.errors %}<p role="alert">Revisa tu <a href="#profile">perfil</a>. Los cambios no se guardaron.</p>{% endif %}
 <div class="columns"><div>
-<h2 id="projects">Mis proyectos <small>{{ projects|length }}</small></h2>
+<h2 id="projects">Mis proyectos <small>({{ projects|length }})</small></h2>
 {% for w in projects %}<article class="project"><a class="hero" href="{{ w.get_absolute_url }}">
 {% if w.covers %}<picture><source media="(min-width: 720px), (min-resolution: 2dppx)" srcset="{% url 'preview' w.covers.0.pk %}"><img {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async" src="{% url 'thumb' w.covers.0.pk %}" alt=""></picture>{% endif %}
 <div><small>{% if w.total %}{{ w.total }} archivo{{ w.total|pluralize:"s" }}{% if w.favorites %} · {{ w.favorites }} favorito{{ w.favorites|pluralize:"s" }}{% endif %}{% else %}Pendiente de publicación de archivos{% endif %}</small><h3>{{ w.title }}</h3>
 <span>{% if w.total %}Abrir galería{% else %}Ver proyecto{% endif %} &nbsp; →</span></div></a>
-<div class="track"><div class="row"><b>{{ w.get_stage_display }}</b><span>Etapa {{ w.step }} de 5</span></div>
+<div class="track">
+{% if w.selection or w.latest_video %}<div class="quick">
+{% if w.selection %}<a href="{% url 'choose' w.pk %}">{% if w.selection.submitted %}Ver selección enviada{% else %}Elegir fotos · hasta {{ w.selection.limit }}{% endif %} →</a>{% endif %}
+{% if w.latest_video %}<a href="{% url 'cinema' w.latest_video %}">{% if w.videos_count > 1 %}Último video{% else %}Ver video{% endif %} · Cinema →</a>{% endif %}
+</div>{% endif %}<div class="row"><b>{{ w.get_stage_display }}</b><span>Etapa {{ w.step }} de 5</span></div>
 <progress value="{{ w.step }}" max="5" aria-label="Etapa de {{ w.title }}"></progress>
 <div class="row">{% if w.date %}<span>Evento · {{ w.date|date:"j M Y" }}</span>{% endif %}{% if w.due and not w.finished %}<span {% if w.late %}class="warn"{% endif %}>{% if w.late %}Entrega pendiente · prevista para{% else %}Entrega prevista ·{% endif %} {{ w.due|date:"j M Y" }}</span>{% endif %}</div>
 {% if w.production.published %}<div class="row">{% if w.production.photos %}<span>Fotos · {{ w.production.photos_done }} de {{ w.production.photos }}</span>{% endif %}{% if w.production.videos %}<span>Videos · {{ w.production.videos_done }} de {{ w.production.videos }}</span>{% endif %}</div>{% endif %}{% if w.expires %}<small>Acceso hasta el {{ w.expires|date:"j M Y · H:i" }}</small>{% endif %}</div></article>

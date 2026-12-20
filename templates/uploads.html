@@ -1,0 +1,22 @@
+{% load static %}<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transferencias · {{ gallery.title }}</title>
+<link rel="stylesheet" href="{% static 'nexus.css' %}?v=144"><link rel="stylesheet" href="{% static 'selection.css' %}">
+<link rel="stylesheet" href="{% static 'uploads.css' %}"><script defer src="{% static 'theme.js' %}?v=151"></script><script defer src="{% static 'uploads.js' %}"></script></head>
+<body><main><header><a href="{% url 'studio_edit' gallery.pk %}">← Galería</a><strong>NEXUS CINEMA</strong><select id="theme" aria-label="Tema"><option value="auto">Automático</option><option value="dark">Oscuro</option><option value="light">Claro</option></select></header>
+<p class="label">TRANSFERENCIAS / {{ gallery.client.username }}</p><h1>{{ gallery.title }}</h1>
+<p>{{ usage|filesizeformat }} de originales recibidos por este canal para el cliente. No incluye copias de reproducción.</p>
+<form id="load" data-block="{{ block }}" class="actions">{% csrf_token %}
+<label>MP4 H.264 · hasta 10 GB<input required type="file" accept=".mp4"></label>
+<label>Álbum<input type="text" maxlength="60" placeholder="Ej. Highlights"></label>
+<button>Subir o reanudar</button><button class="alt" type="button" disabled>Pausar</button>
+<progress value="0" max="100" aria-label="Transferencia"></progress><output role="status">Para continuar una carga interrumpida, selecciona el mismo archivo.</output></form>
+<h2>Actividad reciente</h2><p>El procesador local prepara el video y su portada. Solo se añade a la galería al pulsar Publicar.</p>
+{% for job in jobs %}<form method="post" class="job">{% csrf_token %}<input type="hidden" name="id" value="{{ job.pk }}">
+<div><b>{{ job.name }}</b>{{ job.album }} · {{ job.size|filesizeformat }}</div>
+<strong>{{ job.get_state_display }}{% if job.state == 'upload' %} · {{ job.percent }} %{% endif %}</strong>
+{% if job.state == 'ready' %}<button name="action" value="publish">Publicar</button>
+{% elif job.state == 'queued' or job.state == 'working' %}<a data-refresh href="?">Actualizar</a>
+{% elif job.state == 'failed' %}<button name="action" value="retry">Reintentar</button>
+{% elif job.state == 'published' %}<a href="{% url 'cinema' job.asset_id %}">Abrir Cinema →</a>{% endif %}
+{% if job.state == 'failed' or job.state == 'upload' %}<button class="alt" name="action" value="discard">Descartar</button>{% endif %}</form>
+{% empty %}<p>Aún no hay transferencias en este proyecto.</p>{% endfor %}</main></body></html>

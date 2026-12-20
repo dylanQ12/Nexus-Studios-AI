@@ -18,3 +18,11 @@ html:root[data-theme],html:root:not([data-theme]){
 #content .submit-row{border-radius:12px}
 #content .button,#content input[type=submit]{border-radius:8px}
 #header #user-tools a{line-height:2}
+#header{padding-block:14px;gap:12px;flex-wrap:wrap}
+#header #user-tools{font-size:12px;text-transform:none;letter-spacing:0;white-space:normal;line-height:2}
+#content h1{font-size:clamp(22px,2vw,29px)}
+#content .module caption,#content .module h2{letter-spacing:.04em;text-transform:none;font-size:14px;padding:12px 14px}
+#content .module th,#content .module td{padding-block:12px}
+#content .module tr:hover{background-color:var(--nx-halo)}
+#content input:not([type=checkbox],[type=radio]),#content textarea,#content select{border-radius:8px;max-width:100%;box-sizing:border-box}
+@media(max-width:620px){#header{padding:14px}#content{padding:14px 12px}#header #user-tools{text-align:left}#content .submit-row input{min-height:44px}}

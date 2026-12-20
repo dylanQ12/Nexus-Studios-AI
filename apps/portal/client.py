@@ -5,7 +5,7 @@ from io import BytesIO
 
 from django import forms
 from django.contrib import messages
-from django.db.models import Count, Prefetch, Q, Sum, Max
+from django.db.models import Count, Prefetch, Q, Sum, Max, Subquery, OuterRef
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -58,7 +58,10 @@ def portrait(request):
 
 
 def overview(user):
-    projects=list(Gallery.available(user).select_related("production").annotate(
+    video=Asset.objects.filter(gallery_id=OuterRef("pk"),video=True).order_by("-pk")
+    projects=list(Gallery.available(user).select_related("production","selection").defer("selection__picks").annotate(
+        latest_video=Subquery(video.values("pk")[:1]),
+        videos_count=Count("assets",filter=Q(assets__removed=False,assets__video=True)),
         total=Count("assets",filter=Q(assets__removed=False)),
         last_file=Max("assets__pk",filter=Q(assets__removed=False)),
         favorites=Count("assets",filter=Q(assets__removed=False,assets__favorite=True))

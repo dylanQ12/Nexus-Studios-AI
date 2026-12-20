@@ -2,7 +2,7 @@ from apps.public_site import editor
 from apps.dashboard import desk
 from apps.dashboard.analytics import insights
 from apps.chats import views as chat
-from apps.portal import studio, premium, selection, cinema
+from apps.portal import studio, premium, selection, cinema, transfers
 from apps.portal import views as deliveries
 from apps.portfolio.views import public_asset
 from django.contrib import admin
@@ -16,6 +16,7 @@ from apps.dashboard import operations as ops
 from apps.portal.client import home as portal, portrait, mark_read
 
 urlpatterns = [
+    path("panel/galerias/<uuid:pk>/cargas/",transfers.uploads,name="uploads"),
     path("panel/cine/",cinema.board,name="cinema_board"),
     path("portal/cine/<int:pk>/",cinema.room,name="cinema"),
     path("portal/cine/<int:pk>/<int:number>/<slug:kind>/",cinema.media,name="cinema_media"),
